@@ -34,10 +34,13 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: transparent;
             color: #1e293b;
             min-height: 100vh;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
         }
 
         .data-table-container {
@@ -105,6 +108,20 @@
 
     <div class="background-overlay"></div>
 
+    <!-- Pop-up Loading Proses Profesional -->
+    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
+            <div class="relative w-11 h-11 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
+                <div class="w-11 h-11 rounded-full border-[3px] border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div>
+                <h3 id="loader-title" class="text-sm font-extrabold text-slate-800 tracking-tight">Memuat Data Siswa</h3>
+                <p id="loader-subtitle" class="text-xs text-slate-500 font-medium mt-0.5 leading-snug">Menyiapkan direktori kelas aktif...</p>
+            </div>
+        </div>
+    </div>
+
     <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-50 no-print">
         <div class="container mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center">
             <div class="flex items-center gap-3 sm:gap-4">
@@ -112,8 +129,8 @@
                     <i class="fa-solid fa-arrow-left"></i>
                 </a>
                 <div>
-                    <h1 class="text-base sm:text-xl font-black tracking-tight uppercase leading-none text-slate-800">DATABASE SISWA</h1>
-                    <p class="text-[10px] text-blue-700 font-bold uppercase tracking-widest mt-1">DPIB-TKP SMKN 2 Terbanggi Besar</p>
+                    <h1 class="text-base sm:text-xl md:text-2xl font-extrabold tracking-tight uppercase leading-none text-slate-800">DATABASE SISWA</h1>
+                    <p class="text-[11px] sm:text-xs text-blue-700 font-bold uppercase tracking-wider mt-1">DPIB-TKP SMKN 2 Terbanggi Besar</p>
                 </div>
             </div>
             
@@ -236,7 +253,20 @@
         let allSiswa = [];
         let currentFiltered = [];
         
+        function showProcessLoader(title, subtitle) {
+            const el = document.getElementById('process-loader');
+            if (!el) return;
+            document.getElementById('loader-title').textContent = title || 'Memproses Data';
+            document.getElementById('loader-subtitle').textContent = subtitle || 'Mohon tunggu sebentar';
+            el.classList.remove('hidden');
+        }
+        function hideProcessLoader() {
+            const el = document.getElementById('process-loader');
+            if (el) el.classList.add('hidden');
+        }
+
         function initData() {
+            showProcessLoader('Memuat Data Siswa', 'Menyiapkan direktori kelas aktif...');
             const db = window.databaseSiswa || {};
             allSiswa = [];
             
@@ -252,6 +282,7 @@
             
             currentFiltered = [...allSiswa];
             renderTable(currentFiltered);
+            setTimeout(hideProcessLoader, 180);
         }
 
         const tableBody = document.getElementById('siswaTableBody');
@@ -365,7 +396,9 @@
                 renderTable(currentFiltered, 'default');
             }
 
+            showProcessLoader('Menyiapkan Dokumen Cetak', 'Menyusun tata letak tabel untuk pencetakan...');
             setTimeout(() => {
+                hideProcessLoader();
                 window.print();
                 setTimeout(() => renderTable(currentFiltered, 'default'), 500);
             }, 300);

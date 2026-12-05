@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MONITORING PC | DPIB DIGITAL DASHBOARD</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -19,7 +19,7 @@
         }
 
         body {
-            font-family: 'Chakra Petch', sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: transparent;
             color: #1e293b; /* Teks utama slate-gelap agar mudah terbaca di latar terang */
             height: 100vh;
@@ -117,6 +117,20 @@
     <!-- Lapisan Latar Belakang Kisi Grid & Watermark Logo -->
     <div class="background-overlay"></div>
 
+    <!-- Pop-up Loading Proses Profesional -->
+    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
+            <div class="relative w-11 h-11 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
+                <div class="w-11 h-11 rounded-full border-[3px] border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div>
+                <h3 id="loader-title" class="text-sm font-extrabold text-slate-800 tracking-tight">Sinkronisasi Data</h3>
+                <p id="loader-subtitle" class="text-xs text-slate-500 font-medium mt-0.5 leading-snug">Memeriksa cache lokal &amp; menghubungkan Cloud Firestore...</p>
+            </div>
+        </div>
+    </div>
+
     <!-- --- GLOBAL MODAL (Themed) --- -->
     <div id="global-modal" class="hidden fixed inset-0 z-[200] items-center justify-center p-4">
         <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeModal()"></div>
@@ -136,8 +150,8 @@
             <div class="flex items-center gap-3 md:gap-4">
                 <img src="logosmk.png" onerror="this.src='https://via.placeholder.com/50?text=SMK'" alt="Logo" class="w-10 h-10 md:w-12 md:h-12 object-contain">
                 <div>
-                    <h1 class="text-lg md:text-xl font-black tracking-tighter uppercase leading-none text-slate-800">DPIB DIGITAL DASHBOARD</h1>
-                    <p class="text-[9px] md:text-[10px] text-blue-600 font-bold uppercase tracking-widest mt-1">Monitoring Lab Komputer</p>
+                    <h1 class="text-base sm:text-lg md:text-xl font-extrabold tracking-tight uppercase leading-none text-slate-800">DPIB-TKP DIGITAL DASHBOARD</h1>
+                    <p class="text-[10px] md:text-xs text-blue-700 font-bold uppercase tracking-wider mt-1">Monitoring Lab Komputer</p>
                 </div>
             </div>
             
@@ -491,8 +505,22 @@
             window.print();
         };
 
+        const showProcessLoader = (title, subtitle) => {
+            const el = document.getElementById('process-loader');
+            if (!el) return;
+            document.getElementById('loader-title').textContent = title || 'Memproses Data';
+            document.getElementById('loader-subtitle').textContent = subtitle || 'Mohon tunggu sebentar';
+            el.classList.remove('hidden');
+        };
+        const hideProcessLoader = () => {
+            const el = document.getElementById('process-loader');
+            if (el) el.classList.add('hidden');
+        };
+        setTimeout(hideProcessLoader, 4500);
+
         const loadData = (filterType = 'today', filterDate = '') => {
             if (currentUnsubscribe) currentUnsubscribe();
+            showProcessLoader('Sinkronisasi Data', 'Mengambil catatan pemakaian PC dari Cloud Firestore...');
             
             const list = document.getElementById('recent-list');
             list.innerHTML = '<div class="p-24 text-center"><div class="animate-spin inline-block w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full"></div></div>';
@@ -747,7 +775,8 @@
                 list.appendChild(printContainer);
 
                 window.pushLog(`SYNC: ${uniquePCData.length} records active.`);
-            }, (error) => { window.pushLog(`ERR: ${error.message}`); });
+                hideProcessLoader();
+            }, (error) => { window.pushLog(`ERR: ${error.message}`); hideProcessLoader(); });
         };
 
         const startApp = () => {

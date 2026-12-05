@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Absensi Guru TKP DPIB - SMKN2TB</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Firebase SDK Compat (Required for integration) -->
@@ -42,9 +42,12 @@
         }
 
         body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; 
             background-color: transparent; 
             color: #1e293b;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
         }
 
         #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 50; }
@@ -110,6 +113,20 @@
 
     <div class="background-overlay"></div>
 
+    <!-- Pop-up Loading Proses Profesional -->
+    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
+            <div class="relative w-11 h-11 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
+                <div class="w-11 h-11 rounded-full border-[3px] border-blue-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div>
+                <h3 id="loader-title" class="text-sm font-extrabold text-slate-800 tracking-tight">Sinkronisasi Data Absensi</h3>
+                <p id="loader-subtitle" class="text-xs text-slate-500 font-medium mt-0.5 leading-snug">Memeriksa cache lokal &amp; menghubungkan Cloud Firestore...</p>
+            </div>
+        </div>
+    </div>
+
     <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden"></div>
 
     <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl sidebar-closed flex flex-col border-r border-slate-200">
@@ -164,8 +181,8 @@
                     <i data-lucide="menu" class="w-6 h-6 text-slate-600"></i>
                 </button>
                 <div>
-                    <h1 id="view-title" class="text-[10px] md:text-xs font-black text-slate-800 uppercase tracking-widest">Dashboard Absensi</h1>
-                    <p id="view-subtitle" class="text-[8px] md:text-[10px] text-slate-400 font-bold uppercase mt-0.5 tracking-widest">Mengsinkronkan...</p>
+                    <h1 id="view-title" class="text-sm sm:text-base md:text-lg font-extrabold text-slate-800 uppercase tracking-tight">Dashboard Absensi</h1>
+                    <p id="view-subtitle" class="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase mt-0.5 tracking-wider">Mengsinkronkan...</p>
                 </div>
             </div>
             <div id="filter-container" class="flex items-center gap-2"></div>
@@ -247,8 +264,22 @@
         const firestore = firebase.firestore();
         const appId = 'dpib-system-v2';
 
+        function showProcessLoader(title, subtitle) {
+            const el = document.getElementById('process-loader');
+            if (!el) return;
+            document.getElementById('loader-title').textContent = title || 'Memproses Data';
+            document.getElementById('loader-subtitle').textContent = subtitle || 'Mohon tunggu sebentar';
+            el.classList.remove('hidden');
+        }
+        function hideProcessLoader() {
+            const el = document.getElementById('process-loader');
+            if (el) el.classList.add('hidden');
+        }
+        setTimeout(hideProcessLoader, 4500);
+
         // Firebase Sync Logic
         async function initFirebaseSync() {
+            showProcessLoader('Sinkronisasi Data Absensi', 'Memeriksa cache lokal & menghubungkan Cloud Firestore...');
             try {
                 await auth.signInAnonymously();
                 const colRef = firestore.collection('artifacts').doc(appId).collection('public').doc('data').collection('attendance');
@@ -259,9 +290,11 @@
                     });
                     localStorage.setItem('smkn2_abs_final', JSON.stringify(db));
                     renderContent();
-                }, (error) => console.error("Sync Error:", error));
+                    hideProcessLoader();
+                }, (error) => { console.error("Sync Error:", error); hideProcessLoader(); });
             } catch (err) {
                 console.error("Auth Error:", err);
+                hideProcessLoader();
             }
         }
 
