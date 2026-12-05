@@ -2,10 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>DPIB DIGITAL DASHBOARD | SMKN 2 Terbanggi Besar</title>
+    <meta name="description" content="Sistem Informasi dan Dashboard Digital DPIB SMKN 2 Terbanggi Besar">
+    <meta property="og:title" content="DPIB DIGITAL DASHBOARD | SMKN 2 Terbanggi Besar">
+    <meta property="og:description" content="Sistem Informasi dan Dashboard Digital DPIB SMKN 2 Terbanggi Besar">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Link Manifest PWA -->
@@ -13,63 +16,208 @@
 
     <style>
         :root {
-            /* Warna disesuaikan dengan tema biru muda student portal */
-            --bg-deep: rgba(224, 242, 254, 0.75); 
-            --accent-yellow: #facc15;
-            --accent-blue: #2563eb;
-            --glass: rgba(140, 209, 255, 0.295); /* Mengambil warna .card-pkl transparan */
-            --border: rgba(148, 163, 184, 0.3);
+            --bg-base: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-surface: rgba(15, 23, 42, 0.7);
+            --card-border: rgba(255, 255, 255, 0.13);
+            --header-surface: rgba(15, 23, 42, 0.8);
         }
 
-        /* Mengambil penuh skema background-overlay dari style.css siswa */
-        .background-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: rgba(224, 242, 254, 0.75); 
-            background-image: 
-                linear-gradient(rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(rgba(224, 242, 254, 0.94), rgba(224, 242, 254, 0.94)),
-                url('logomk.png');
-            background-position: 0 0, 0 0, 0 0, 0 0, center, center;
-            background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
-            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, auto, auto 35vh;
-            z-index: -10;
+        body.light-theme {
+            --bg-base: #eef2ff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-surface: rgba(255, 255, 255, 0.84);
+            --card-border: rgba(99, 102, 241, 0.2);
+            --header-surface: rgba(255, 255, 255, 0.88);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: 'Chakra Petch', sans-serif;
-            color: #1e293b; /* Mengubah warna font utama ke slate-gelap agar mudah terbaca di latar terang */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
             position: relative;
             overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
         }
 
-        .hero-gradient {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(15, 23, 42, 0) 100%);
+        h1, h2, h3, .font-display {
+            font-family: 'Outfit', sans-serif;
         }
 
-        .nav-card {
-            background: var(--glass);
-            border: 1px solid var(--border);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Vibrant Aurora Mesh Background */
+        .aurora-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg-base) 72%);
+            transition: background 0.4s ease;
+        }
+
+        body.light-theme .aurora-canvas {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #dbeafe 100%);
+        }
+
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.55;
+            animation: floatBlob 14s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        body.light-theme .aurora-blob {
+            opacity: 0.65;
+            filter: blur(85px);
+        }
+
+        .blob-1 {
+            width: 45vw;
+            height: 45vw;
+            max-width: 750px;
+            max-height: 750px;
+            background: radial-gradient(circle, #3b82f6, #6366f1);
+            top: -12%;
+            left: -8%;
+        }
+
+        .blob-2 {
+            width: 40vw;
+            height: 40vw;
+            max-width: 680px;
+            max-height: 680px;
+            background: radial-gradient(circle, #ec4899, #8b5cf6);
+            top: 10%;
+            right: -8%;
+            animation-delay: -4s;
+        }
+
+        .blob-3 {
+            width: 42vw;
+            height: 42vw;
+            max-width: 700px;
+            max-height: 700px;
+            background: radial-gradient(circle, #10b981, #06b6d4);
+            bottom: -14%;
+            left: 20%;
+            animation-delay: -8s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.1); }
+        }
+
+        /* Glass Header */
+        .glass-header {
+            background: var(--header-surface);
+            border-bottom: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(139, 92, 246, 0.25) 50%, rgba(236, 72, 153, 0.2) 100%);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        body.light-theme .hero-banner {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.94) 0%, rgba(124, 58, 237, 0.92) 60%, rgba(219, 39, 119, 0.88) 100%);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 20px 42px -14px rgba(79, 70, 229, 0.35);
+        }
+
+        /* Portal Cards */
+        .portal-card {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             position: relative;
             overflow: hidden;
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+            box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.32);
         }
 
-        .nav-card:hover {
-            transform: translateY(-8px);
-            border-color: var(--accent-blue);
-            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.12);
+        body.light-theme .portal-card {
+            box-shadow: 0 14px 34px -8px rgba(30, 41, 59, 0.09);
+        }
+
+        body.light-theme .light-title {
+            background-image: linear-gradient(to right, #1d4ed8, #4f46e5, #9333ea);
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--card-accent);
+            opacity: 0.95;
+        }
+
+        @media (hover: hover) {
+            .portal-card:hover {
+                transform: translateY(-8px);
+                border-color: var(--card-glow);
+                box-shadow: 0 24px 48px -12px var(--card-shadow);
+            }
+            .portal-card:hover .icon-orb {
+                transform: scale(1.08) rotate(-4deg);
+            }
+        }
+
+        .portal-card:active {
+            transform: scale(0.985);
+        }
+
+        /* Individual Card Color Themes */
+        .card-blue {
+            --card-accent: linear-gradient(90deg, #3b82f6, #06b6d4);
+            --card-glow: rgba(59, 130, 246, 0.6);
+            --card-shadow: rgba(59, 130, 246, 0.38);
+        }
+        .card-amber {
+            --card-accent: linear-gradient(90deg, #f59e0b, #f97316);
+            --card-glow: rgba(245, 158, 11, 0.6);
+            --card-shadow: rgba(245, 158, 11, 0.38);
+        }
+        .card-emerald {
+            --card-accent: linear-gradient(90deg, #10b981, #14b8a6);
+            --card-glow: rgba(16, 185, 129, 0.6);
+            --card-shadow: rgba(16, 185, 129, 0.38);
+        }
+        .card-rose {
+            --card-accent: linear-gradient(90deg, #f43f5e, #ec4899);
+            --card-glow: rgba(244, 63, 94, 0.6);
+            --card-shadow: rgba(244, 63, 94, 0.38);
+        }
+
+        .icon-orb {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .status-dot {
@@ -77,137 +225,234 @@
             height: 8px;
             border-radius: 50%;
             display: inline-block;
-            margin-right: 6px;
-            box-shadow: 0 0 10px currentColor;
+            box-shadow: 0 0 12px currentColor;
         }
 
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-
-        .caution-bar {
-            background: repeating-linear-gradient(45deg, #000, #000 10px, var(--accent-yellow) 10px, var(--accent-yellow) 20px);
+        /* Fluid Typography & Sizing agar mengisi layar penuh di Laptop, Desktop & PC */
+        .hero-title-fluid {
+            font-size: clamp(1.35rem, 2.4vw + 0.5rem, 2.85rem);
         }
-
-        .btn-link {
-            background: linear-gradient(90deg, var(--accent-blue), #1d4ed8);
-            transition: all 0.3s ease;
+        .hero-sub-fluid {
+            font-size: clamp(0.78rem, 0.85vw + 0.35rem, 1.1rem);
         }
-        .btn-link:hover {
-            filter: brightness(1.2);
+        .clock-fluid {
+            font-size: clamp(1.35rem, 2.2vw + 0.5rem, 2.75rem);
+        }
+        .card-title-fluid {
+            font-size: clamp(0.85rem, 1.25vw + 0.35rem, 1.55rem);
+        }
+        .card-desc-fluid {
+            font-size: clamp(0.75rem, 0.75vw + 0.3rem, 0.98rem);
+        }
+        .orb-fluid {
+            width: clamp(3rem, 4.8vw + 1rem, 6.25rem);
+            height: clamp(3rem, 4.8vw + 1rem, 6.25rem);
+        }
+        .orb-icon-fluid {
+            font-size: clamp(1.2rem, 2vw + 0.3rem, 2.5rem);
         }
     </style>
 </head>
-<body class="flex flex-col">
+<body class="flex flex-col justify-between">
 
-    <!-- Lapisan Latar Belakang Kisi Grid & Watermark Logo -->
-    <div class="background-overlay"></div>
+    <!-- Vibrant Aurora Mesh Background -->
+    <div class="aurora-canvas">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
 
-    <!-- Header (Diadaptasi dari skema warna indeex.html) -->
-    <header class="w-full bg-gradient-to-b from-slate-200 via-slate-100 to-slate-200/95 border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-50 flex-shrink-0">
-        <div class="container mx-auto px-4 md:px-6 py-3 md:py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3 md:gap-4">
-                <img src="logosmk.png" onerror="this.src='https://via.placeholder.com/50?text=SMK'" alt="Logo" class="w-10 h-10 md:w-12 md:h-12 object-contain">
-                <div>
-                    <h1 class="text-lg md:text-xl font-black tracking-tighter uppercase leading-none text-slate-800">DPIB DIGITAL DASHBOARD</h1>
-                    <p class="text-[9px] md:text-[10px] text-blue-600 font-bold uppercase tracking-widest mt-1">SMKN 2 Terbanggi Besar</p>
+    <!-- Header (Full-Width Fluid dengan Padding Proporsional) -->
+    <header class="glass-header sticky top-0 z-50 flex-shrink-0 w-full">
+        <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20 py-3 sm:py-4 flex justify-between items-center gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 xl:w-14 xl:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-white/15 p-1.5 sm:p-2 flex items-center justify-center shadow-lg flex-shrink-0">
+                    <img src="logosmk.png" onerror="this.src='https://via.placeholder.com/50?text=SMK'" alt="Logo" class="w-full h-full object-contain drop-shadow">
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-xl lg:text-2xl xl:text-3xl font-extrabold tracking-tight uppercase leading-none bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300 light-title truncate">
+                        DPIB DIGITAL HUB
+                    </h1>
+                    <p class="text-[10px] sm:text-xs xl:text-sm font-semibold tracking-widest uppercase mt-1 opacity-75 truncate">
+                        SMKN 2 Terbanggi Besar
+                    </p>
                 </div>
             </div>
             
-            <div class="hidden md:flex items-center gap-6 text-right">
-                <div class="font-mono text-sm">
-                    <div id="realtime-clock" class="text-slate-800 font-bold">00:00:00</div>
-                    <div id="realtime-date" class="text-slate-500 text-[10px] uppercase">Senin, 01 Januari 2026</div>
+            <!-- Right Controls: Status & Theme Switcher -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 flex-shrink-0">
+                <div class="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                    <span class="status-dot bg-emerald-400 text-emerald-400 animate-pulse"></span>
+                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Online</span>
                 </div>
-                <div class="h-8 w-px bg-slate-300"></div>
-                <div class="flex items-center gap-2">
-                    <span class="status-dot text-green-600 bg-green-600"></span>
-                    <span class="text-[10px] font-bold text-green-600 uppercase tracking-widest">Sistem Aktif</span>
-                </div>
+
+                <button onclick="toggleTheme()" id="themeToggleBtn" title="Ganti Mode Warna" aria-label="Ganti Mode Warna" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition-all cursor-pointer">
+                    <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm sm:text-base"></i>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-grow container mx-auto px-4 md:px-6 max-w-6xl py-4 md:py-8">
-        <!-- System Cards Grid (Format 2x2 Bebas Scroll di HP) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
+    <!-- Main Content: Mengisi Penuh Lebar & Tinggi Layar (Tidak Mengumpul Kecil di Tengah) -->
+    <main class="flex-grow w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20 py-4 sm:py-6 lg:py-7 xl:py-9 flex flex-col justify-between gap-4 sm:gap-6 lg:gap-7">
+        
+        <!-- Vibrant Hero & Live Clock Banner -->
+        <div class="hero-banner w-full rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 xl:p-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6 lg:gap-8 relative overflow-hidden flex-shrink-0">
+            <!-- Decorative Glow Circle -->
+            <div class="w-80 h-80 rounded-full bg-white/10 blur-3xl absolute -right-10 -top-24 pointer-events-none"></div>
+
+            <!-- Left Greeting Info -->
+            <div class="relative z-10 flex-1 min-w-0">
+                <div class="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] sm:text-xs xl:text-sm font-bold uppercase tracking-wider mb-2.5 sm:mb-3.5 border border-white/20">
+                    <i class="fa-solid fa-bolt text-amber-300"></i>
+                    <span>Smart Campus Portal</span>
+                </div>
+                <h2 id="greeting-text" class="hero-title-fluid font-extrabold tracking-tight leading-tight">
+                    Selamat Datang di Dashboard Digital
+                </h2>
+                <p class="hero-sub-fluid opacity-85 mt-2 max-w-3xl leading-relaxed hidden sm:block">
+                    Pilih layanan digital di bawah ini untuk mengakses sistem peminjaman alat, pemantauan laboratorium PC, direktori siswa, atau presensi pengajar.
+                </p>
+            </div>
+
+            <!-- Live Clock Widget -->
+            <div class="relative z-10 w-full md:w-auto bg-slate-950/45 backdrop-blur-md border border-white/15 rounded-2xl px-5 sm:px-7 xl:px-9 py-3.5 sm:py-5 xl:py-6 flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center flex-shrink-0">
+                <div id="realtime-clock" class="clock-fluid font-mono font-bold tracking-wider text-white leading-none">
+                    00:00:00
+                </div>
+                <div id="realtime-date" class="text-[10px] sm:text-xs xl:text-sm font-semibold uppercase tracking-widest text-cyan-300 md:mt-2 text-right">
+                    SENIN, 01 JANUARI 2026
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Main Cards Grid (flex-grow agar kartu otomatis merentang mengisi ruang vertikal & horizontal layar) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6 xl:gap-8 flex-grow items-stretch">
             
             <!-- Card 1: Peminjaman Alat -->
-            <div class="nav-card rounded-2xl p-4 md:p-8 flex flex-col items-center justify-between text-center group min-h-[160px] md:min-h-0">
-                <div class="w-12 h-12 md:w-16 md:h-16 bg-blue-100/80 rounded-full flex items-center justify-center border border-blue-200/50 mb-3 md:mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 flex-shrink-0 text-blue-600">
-                    <i class="fa-solid fa-pen-ruler text-lg md:text-2xl"></i>
+            <a href="peminjaman.html" class="portal-card card-blue rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 xl:p-9 flex flex-col items-center text-center justify-between group h-full">
+                <div class="w-full flex-grow flex flex-col items-center justify-center py-1 sm:py-2">
+                    <div class="icon-orb orb-fluid rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow-xl shadow-blue-500/35 mb-3.5 sm:mb-5 xl:mb-6">
+                        <i class="fa-solid fa-box-open orb-icon-fluid"></i>
+                    </div>
+                    <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-cyan-400 mb-1 sm:mb-1.5">Layanan Inventaris</span>
+                    <h3 class="card-title-fluid font-extrabold uppercase tracking-tight leading-snug mb-1.5 sm:mb-2.5">
+                        PEMINJAMAN ALAT
+                    </h3>
+                    <p class="card-desc-fluid hidden sm:block opacity-75 max-w-xs leading-relaxed">
+                        Pinjam dan kembalikan peralatan praktik secara cepat & tercatat.
+                    </p>
                 </div>
-                <h3 class="text-xs sm:text-sm md:text-xl font-bold mb-3 md:mb-6 uppercase tracking-tight md:tracking-normal leading-tight text-slate-800">PEMINJAMAN ALAT</h3>
-                <a href="peminjaman.html" class="btn-link w-full md:w-auto px-2 md:px-8 py-2 md:py-3 rounded-lg font-black uppercase text-[10px] md:text-xs tracking-wider md:tracking-widest shadow-lg shadow-blue-900/20 text-center block text-white">
-                    KLIK DI SINI
-                </a>
-            </div>
 
-            <!-- Card 2: Monitoring PC -->
-            <div class="nav-card rounded-2xl p-4 md:p-8 flex flex-col items-center justify-between text-center group min-h-[160px] md:min-h-0">
-                <div class="w-12 h-12 md:w-16 md:h-16 bg-yellow-100/80 rounded-full flex items-center justify-center border border-yellow-200/50 mb-3 md:mb-6 group-hover:bg-yellow-500 group-hover:text-black transition-all duration-300 flex-shrink-0 text-yellow-600">
-                    <i class="fa-solid fa-desktop text-lg md:text-2xl"></i>
+                <span class="w-full py-2.5 sm:py-3.5 xl:py-4 px-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 group-hover:from-blue-500 group-hover:to-cyan-400 text-white font-bold text-[11px] sm:text-xs xl:text-sm uppercase tracking-wider shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all mt-3 sm:mt-5 flex-shrink-0">
+                    <span>Buka Menu</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </a>
+
+            <!-- Card 2: Pemakaian PC -->
+            <a href="monitoring.html" class="portal-card card-amber rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 xl:p-9 flex flex-col items-center text-center justify-between group h-full">
+                <div class="w-full flex-grow flex flex-col items-center justify-center py-1 sm:py-2">
+                    <div class="icon-orb orb-fluid rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-xl shadow-orange-500/35 mb-3.5 sm:mb-5 xl:mb-6">
+                        <i class="fa-solid fa-desktop orb-icon-fluid"></i>
+                    </div>
+                    <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-amber-400 mb-1 sm:mb-1.5">Monitoring Lab</span>
+                    <h3 class="card-title-fluid font-extrabold uppercase tracking-tight leading-snug mb-1.5 sm:mb-2.5">
+                        PEMAKAIAN PC
+                    </h3>
+                    <p class="card-desc-fluid hidden sm:block opacity-75 max-w-xs leading-relaxed">
+                        Pantau aktivitas dan status penggunaan komputer laboratorium.
+                    </p>
                 </div>
-                <h3 class="text-xs sm:text-sm md:text-xl font-bold mb-3 md:mb-6 uppercase tracking-tight md:tracking-normal leading-tight text-slate-800">PEMAKAIAN PC</h3>
-                <a href="monitoring.html" class="btn-link w-full md:w-auto px-2 md:px-8 py-2 md:py-3 rounded-lg font-black uppercase text-[10px] md:text-xs tracking-wider md:tracking-widest shadow-lg shadow-orange-900/20 !bg-gradient-to-r !from-yellow-500 !to-orange-600 !text-black text-center block">
-                    KLIK DI SINI
-                </a>
-            </div>
+
+                <span class="w-full py-2.5 sm:py-3.5 xl:py-4 px-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 group-hover:from-amber-400 group-hover:to-orange-400 text-slate-950 font-extrabold text-[11px] sm:text-xs xl:text-sm uppercase tracking-wider shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2 transition-all mt-3 sm:mt-5 flex-shrink-0">
+                    <span>Buka Menu</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </a>
 
             <!-- Card 3: Daftar Siswa -->
-            <div class="nav-card rounded-2xl p-4 md:p-8 flex flex-col items-center justify-between text-center group min-h-[160px] md:min-h-0">
-                <div class="w-12 h-12 md:w-16 md:h-16 bg-emerald-100/80 rounded-full flex items-center justify-center border border-emerald-200/50 mb-3 md:mb-6 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 flex-shrink-0 text-emerald-600">
-                    <i class="fa-solid fa-user-graduate text-lg md:text-2xl"></i>
+            <a href="datasiswa.html" class="portal-card card-emerald rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 xl:p-9 flex flex-col items-center text-center justify-between group h-full">
+                <div class="w-full flex-grow flex flex-col items-center justify-center py-1 sm:py-2">
+                    <div class="icon-orb orb-fluid rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white shadow-xl shadow-emerald-500/35 mb-3.5 sm:mb-5 xl:mb-6">
+                        <i class="fa-solid fa-user-graduate orb-icon-fluid"></i>
+                    </div>
+                    <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-emerald-400 mb-1 sm:mb-1.5">Data Akademik</span>
+                    <h3 class="card-title-fluid font-extrabold uppercase tracking-tight leading-snug mb-1.5 sm:mb-2.5">
+                        DAFTAR SISWA
+                    </h3>
+                    <p class="card-desc-fluid hidden sm:block opacity-75 max-w-xs leading-relaxed">
+                        Direktori lengkap profil siswa dan pembagian kelas aktif.
+                    </p>
                 </div>
-                <h3 class="text-xs sm:text-sm md:text-xl font-bold mb-3 md:mb-6 uppercase tracking-tight md:tracking-normal leading-tight text-slate-800">DAFTAR SISWA</h3>
-                <a href="datasiswa.html" class="btn-link w-full md:w-auto px-2 md:px-8 py-2 md:py-3 rounded-lg font-black uppercase text-[10px] md:text-xs tracking-wider md:tracking-widest shadow-lg shadow-emerald-900/20 !bg-gradient-to-r !from-emerald-500 !to-teal-600 text-center block text-white">
-                    KLIK DI SINI
-                </a>
-            </div>
 
-            <!-- Card 4: Absensi Guru (MENU BARU) -->
-            <div class="nav-card rounded-2xl p-4 md:p-8 flex flex-col items-center justify-between text-center group min-h-[160px] md:min-h-0">
-                <div class="w-12 h-12 md:w-16 md:h-16 bg-red-100/80 rounded-full flex items-center justify-center border border-red-200/50 mb-3 md:mb-6 group-hover:bg-red-600 group-hover:text-white transition-all duration-300 flex-shrink-0 text-red-600">
-                    <i class="fa-solid fa-clipboard-user text-lg md:text-2xl"></i>
+                <span class="w-full py-2.5 sm:py-3.5 xl:py-4 px-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 group-hover:from-emerald-400 group-hover:to-teal-400 text-white font-bold text-[11px] sm:text-xs xl:text-sm uppercase tracking-wider shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all mt-3 sm:mt-5 flex-shrink-0">
+                    <span>Buka Menu</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </a>
+
+            <!-- Card 4: Attendance -->
+            <button type="button" onclick="openAuthModal()" class="portal-card card-rose rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 xl:p-9 flex flex-col items-center text-center justify-between group cursor-pointer h-full">
+                <div class="w-full flex-grow flex flex-col items-center justify-center py-1 sm:py-2">
+                    <div class="icon-orb orb-fluid rounded-2xl sm:rounded-3xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white shadow-xl shadow-rose-500/35 mb-3.5 sm:mb-5 xl:mb-6">
+                        <i class="fa-solid fa-clipboard-user orb-icon-fluid"></i>
+                    </div>
+                    <span class="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-rose-400 mb-1 sm:mb-1.5">Khusus Pengajar</span>
+                    <h3 class="card-title-fluid font-extrabold uppercase tracking-tight leading-snug mb-1.5 sm:mb-2.5">
+                        ATTENDANCE
+                    </h3>
+                    <p class="card-desc-fluid hidden sm:block opacity-75 max-w-xs leading-relaxed">
+                        Portal presensi kehadiran dan jadwal mengajar guru.
+                    </p>
                 </div>
-                <h3 class="text-xs sm:text-sm md:text-xl font-bold mb-3 md:mb-6 uppercase tracking-tight md:tracking-normal leading-tight text-slate-800">ATTENDANCE</h3>
-                <button onclick="openAuthModal()" class="btn-link w-full md:w-auto px-2 md:px-8 py-2 md:py-3 rounded-lg font-black uppercase text-[10px] md:text-xs tracking-wider md:tracking-widest shadow-lg shadow-red-900/20 !bg-gradient-to-r !from-red-500 !to-rose-600 text-center block text-white">
-                    LIMITED ACCESS
-                </button>
-            </div>
+
+                <span class="w-full py-2.5 sm:py-3.5 xl:py-4 px-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 group-hover:from-rose-400 group-hover:to-pink-500 text-white font-bold text-[11px] sm:text-xs xl:text-sm uppercase tracking-wider shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 transition-all mt-3 sm:mt-5 flex-shrink-0">
+                    <i class="fa-solid fa-lock text-[10px] sm:text-xs"></i>
+                    <span>Limited Access</span>
+                </span>
+            </button>
+
         </div>
     </main>
 
-    <!-- Password Modal (Warna disesuaikan agar cocok dengan tema cerah) -->
-    <div id="authModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-        <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-md shadow-2xl">
-            <h2 class="text-xl font-bold mb-2 uppercase text-slate-800">Proteksi Akses</h2>
-            <p class="text-slate-500 text-xs mb-6 uppercase tracking-widest font-bold">LIMITED ACCESS</p>
-            <input type="password" id="passInput" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-slate-800 focus:outline-none focus:border-red-500 mb-6 font-mono" placeholder="Password System...">
+    <!-- Password Modal -->
+    <div id="authModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="bg-slate-900 border border-white/15 rounded-2xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl text-white relative overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-pink-500 to-purple-500 absolute top-0 left-0"></div>
+            
+            <div class="flex items-center gap-3.5 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 flex-shrink-0">
+                    <i class="fa-solid fa-lock text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold uppercase tracking-tight">Proteksi Akses</h2>
+                    <p class="text-rose-400 text-[11px] uppercase tracking-widest font-bold">Limited Access • Pengajar</p>
+                </div>
+            </div>
+
+            <input type="password" id="passInput" class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-rose-500 mb-6 font-mono text-sm" placeholder="Password System...">
+            
             <div class="flex gap-3">
-                <button onclick="closeAuthModal()" class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold uppercase transition-colors">Batal</button>
-                <button onclick="checkPassword()" class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold uppercase transition-colors">Verifikasi</button>
+                <button onclick="closeAuthModal()" class="flex-1 px-4 py-3 bg-white/10 hover:bg-white/15 text-slate-200 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors">
+                    Batal
+                </button>
+                <button onclick="checkPassword()" class="flex-1 px-4 py-3 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-rose-600/30 transition-all">
+                    Verifikasi
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Footer (Diadaptasi dari skema warna indeex.html) -->
-    <footer class="mt-auto">
-        <div class="caution-bar h-1 w-full"></div>
-        <div class="w-full bg-gradient-to-t from-slate-200 to-slate-100 border-t-2 border-slate-300 py-6 px-6">
-            <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6">
-                <div class="text-center md:text-left">
-                    <p class="text-[10px] font-bold text-slate-600 uppercase tracking-[0.4em]">© 2026 DPIB DIGITAL DASHBOARD</p>
-                    <p class="text-xs text-slate-800 font-bold mt-2">SMK NEGERI 2 TERBANGGI BESAR</p>
-                </div>
-                <div class="flex gap-4">
-                    <div class="px-4 py-2 bg-white/50 rounded-lg border border-slate-200/80 flex items-center gap-3">
-                        <div class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></div>
-                        <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Sistem Normal</span>
-                    </div>
-                </div>
-                <div class="text-center md:text-right">
-                    <p class="text-[9px] font-bold text-blue-600 uppercase">Design & Development By Arf</p>
-                </div>
+    <!-- Footer (Full-Width Fluid) -->
+    <footer class="flex-shrink-0 border-t border-white/10 bg-slate-950/30 backdrop-blur-md w-full">
+        <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20 py-3.5 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] sm:text-xs opacity-75">
+            <div class="text-center sm:text-left font-semibold tracking-wider uppercase">
+                © 2026 DPIB DIGITAL DASHBOARD • SMKN 2 TERBANGGI BESAR
+            </div>
+            <div class="font-bold text-cyan-400 uppercase tracking-wider">
+                Design & Development By Arf
             </div>
         </div>
     </footer>
@@ -223,16 +468,39 @@
         }
     </script>
 
-    <!-- Logic Script Asli Website -->
+    <!-- Logic Script Website -->
     <script>
         function updateClock() {
             const now = new Date();
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('realtime-clock').innerText = now.toLocaleTimeString('id-ID', { hour12: false });
             document.getElementById('realtime-date').innerText = now.toLocaleDateString('id-ID', options).toUpperCase();
+
+            const hour = now.getHours();
+            const greetingEl = document.getElementById('greeting-text');
+            if (greetingEl) {
+                let sapaan = 'Selamat Datang';
+                if (hour >= 4 && hour < 11) sapaan = 'Selamat Pagi';
+                else if (hour >= 11 && hour < 15) sapaan = 'Selamat Siang';
+                else if (hour >= 15 && hour < 18) sapaan = 'Selamat Sore';
+                else sapaan = 'Selamat Malam';
+                greetingEl.innerText = `${sapaan} di Dashboard Digital`;
+            }
         }
         setInterval(updateClock, 1000);
         updateClock();
+
+        // Theme Toggle (Aurora Dark <-> Vibrant Lavender/Blue Light)
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('light-theme');
+            if (body.classList.contains('light-theme')) {
+                icon.className = 'fa-solid fa-moon text-indigo-600 text-sm sm:text-base';
+            } else {
+                icon.className = 'fa-solid fa-sun text-amber-400 text-sm sm:text-base';
+            }
+        }
 
         // Password logic
         function openAuthModal() {
@@ -251,19 +519,24 @@
                 window.location.href = 'absensiguru.html';
             } else {
                 const input = document.getElementById('passInput');
-                input.classList.add('border-red-500', 'animate-pulse');
+                input.classList.add('border-rose-500', 'animate-pulse');
                 input.value = '';
                 input.placeholder = 'PASSWORD SALAH!';
                 setTimeout(() => {
-                    input.classList.remove('border-red-500', 'animate-pulse');
+                    input.classList.remove('border-rose-500', 'animate-pulse');
                     input.placeholder = 'Password System...';
                 }, 2000);
             }
         }
 
-        // Support Enter Key
+        // Support Enter & Escape Key
         document.getElementById('passInput').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') checkPassword();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !document.getElementById('authModal').classList.contains('hidden')) {
+                closeAuthModal();
+            }
         });
     </script>
 </body>
