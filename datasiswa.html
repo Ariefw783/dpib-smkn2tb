@@ -5,76 +5,82 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Siswa | DPIB DIGITAL HUB</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Link ke file data JS -->
     <script src="datasiswa.js"></script>
 
     <style>
-        :root {
-            --bg-deep: #0f172a;
-            --accent-cyan: #06b6d4;
-            --glass: rgba(255, 255, 255, 0.03);
-            --border: rgba(255, 255, 255, 0.1);
+        /* Background Gradasi Seragam di Semua Modul */
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #93c5fd;
+            background-image:
+                linear-gradient(rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
+                linear-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(135deg, rgba(125, 211, 252, 0.85) 0%, rgba(191, 219, 254, 0.80) 35%, rgba(199, 210, 254, 0.83) 70%, rgba(165, 243, 252, 0.86) 100%),
+                url('logosmk.png');
+            background-position: 0 0, 0 0, 0 0, 0 0, center, center;
+            background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, auto, auto 35vh;
+            z-index: -10;
         }
 
         body {
-            font-family: 'Chakra Petch', sans-serif;
-            background-color: var(--bg-deep);
-            color: #f8fafc;
-            background-image: 
-                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
-                linear-gradient(rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.95)),
-                url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: transparent;
+            color: #1e293b;
             min-height: 100vh;
         }
 
         .data-table-container {
-            background: var(--glass);
-            border: 1px solid var(--border);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.08);
         }
 
         .search-box {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--border);
-            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            transition: all 0.25s ease;
         }
 
         .search-box:focus-within {
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
         /* Dropdown styling */
         select.search-box option {
-            background-color: #1e293b;
-            color: white;
+            background-color: #ffffff;
+            color: #1e293b;
         }
 
-        .caution-bar {
-            background: repeating-linear-gradient(45deg, #000, #000 10px, var(--accent-cyan) 10px, var(--accent-cyan) 20px);
-        }
-
-        tr { transition: background 0.2s ease; }
-        tr:hover { background: rgba(255, 255, 255, 0.02); }
-        
         .btn-back, .btn-action {
-            background: var(--glass);
-            border: 1px solid var(--border);
-            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            color: #1e293b;
+            transition: all 0.25s ease;
         }
         .btn-back:hover, .btn-action:hover {
-            background: var(--accent-cyan);
-            color: black;
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
         }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+        ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.65); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
 
         /* Print Styles */
         @media print {
@@ -97,19 +103,21 @@
 </head>
 <body class="flex flex-col min-h-screen">
 
-    <header class="border-b border-white/5 bg-slate-950/50 backdrop-blur-md sticky top-0 z-50 no-print">
-        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-4">
-                <a href="index.html" class="btn-back w-10 h-10 rounded-lg flex items-center justify-center">
+    <div class="background-overlay"></div>
+
+    <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-50 no-print">
+        <div class="container mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <a href="index.html" class="btn-back w-10 h-10 rounded-xl flex items-center justify-center shadow-xs">
                     <i class="fa-solid fa-arrow-left"></i>
                 </a>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tighter uppercase leading-none">DATABASE SISWA</h1>
-                    <p class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest mt-1">DPIB SMKN 2 Terbanggi Besar</p>
+                    <h1 class="text-base sm:text-xl font-black tracking-tight uppercase leading-none text-slate-800">DATABASE SISWA</h1>
+                    <p class="text-[10px] text-blue-700 font-bold uppercase tracking-widest mt-1">DPIB-TKP SMKN 2 Terbanggi Besar</p>
                 </div>
             </div>
             
-            <div class="hidden md:block font-mono text-xs text-gray-500">
+            <div class="hidden md:block font-mono text-xs text-slate-500 font-bold">
                 SYSTEM_ID: DPIB-DB-2026
             </div>
         </div>
@@ -161,7 +169,7 @@
                 <i class="fa-solid fa-print"></i> Cetak Data Terfilter
             </button>
             <div class="flex gap-2">
-                <button onclick="handlePrint('penilaian')" class="btn-action flex-grow rounded-xl py-4 px-6 text-xs font-black uppercase tracking-widest flex items-center justify-center gap-3 !bg-cyan-500/10 !border-cyan-500/30 !text-cyan-400 hover:!bg-cyan-500 hover:!text-black">
+                <button onclick="handlePrint('penilaian')" class="btn-action flex-grow rounded-xl py-4 px-6 text-xs font-black uppercase tracking-widest flex items-center justify-center gap-3 !bg-blue-600 !border-blue-700 !text-white hover:!bg-blue-700">
                     <i class="fa-solid fa-clipboard-check"></i> Format Penilaian
                 </button>
                 <div class="search-box rounded-xl p-1 flex items-center px-3 w-32" title="Jumlah Kolom Nilai">
@@ -181,12 +189,12 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse" id="mainTable">
                     <thead>
-                        <tr id="headerRow" class="bg-white/5 text-[10px] uppercase tracking-[0.2em] font-black text-cyan-400">
-                            <th class="px-6 py-5 border-b border-white/5">No</th>
-                            <th class="px-6 py-5 border-b border-white/5">Nama Lengkap</th>
-                            <th class="px-6 py-5 border-b border-white/5">NIS / NISN</th>
-                            <th class="px-6 py-5 border-b border-white/5 text-center">Kelas</th>
-                            <th class="px-6 py-5 border-b border-white/5 text-right status-col">Status</th>
+                        <tr id="headerRow" class="bg-slate-100/90 text-[10px] uppercase tracking-[0.2em] font-black text-blue-700">
+                            <th class="px-6 py-4 border-b border-slate-200">No</th>
+                            <th class="px-6 py-4 border-b border-slate-200">Nama Lengkap</th>
+                            <th class="px-6 py-4 border-b border-slate-200">NIS / NISN</th>
+                            <th class="px-6 py-4 border-b border-slate-200 text-center">Kelas</th>
+                            <th class="px-6 py-4 border-b border-slate-200 text-right status-col">Status</th>
                         </tr>
                     </thead>
                     <tbody id="siswaTableBody" class="text-sm font-medium">
@@ -204,11 +212,10 @@
     </main>
 
     <footer class="mt-auto no-print">
-        <div class="caution-bar h-1 w-full"></div>
-        <div class="bg-slate-950 py-6 px-6">
+        <div class="w-full bg-gradient-to-t from-slate-200/90 to-slate-100/90 backdrop-blur-md border-t-2 border-slate-300 py-4 px-6">
             <div class="container mx-auto flex justify-between items-center">
-                <p class="text-[9px] font-bold text-gray-500 uppercase tracking-widest">© 2026 SMK NEGERI 2 TERBANGGI BESAR</p>
-                <div id="dataCount" class="text-[9px] font-black text-cyan-500 uppercase bg-cyan-500/10 px-3 py-1 rounded-full">
+                <p class="text-[10px] font-bold text-slate-600 uppercase tracking-widest">© 2026 SMK NEGERI 2 TERBANGGI BESAR</p>
+                <div id="dataCount" class="text-[10px] font-black text-blue-700 uppercase bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
                     Total: 0 Siswa
                 </div>
             </div>
@@ -216,12 +223,12 @@
     </footer>
 
     <!-- Modal Alert -->
-    <div id="alertModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden items-center justify-center p-4 no-print">
-        <div class="bg-slate-900 border border-cyan-500/30 p-8 rounded-2xl max-w-sm w-full text-center">
-            <i class="fa-solid fa-triangle-exclamation text-4xl text-yellow-500 mb-4"></i>
-            <h3 class="text-xl font-bold mb-2 uppercase">Gagal Mencetak</h3>
-            <p id="alertMsg" class="text-gray-400 text-sm mb-6 uppercase tracking-wider">Silakan pilih Tingkat dan Jurusan terlebih dahulu.</p>
-            <button onclick="closeModal()" class="w-full bg-cyan-500 text-black font-black py-3 rounded-lg uppercase text-xs tracking-widest">Tutup</button>
+    <div id="alertModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden items-center justify-center p-4 no-print">
+        <div class="bg-white border border-slate-200 p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+            <i class="fa-solid fa-triangle-exclamation text-4xl text-amber-500 mb-4"></i>
+            <h3 class="text-xl font-bold mb-2 uppercase text-slate-800">Gagal Mencetak</h3>
+            <p id="alertMsg" class="text-slate-500 text-sm mb-6 uppercase tracking-wider">Silakan pilih Tingkat dan Jurusan terlebih dahulu.</p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-3 rounded-xl uppercase text-xs tracking-widest">Tutup</button>
         </div>
     </div>
 
@@ -287,26 +294,26 @@
                 });
             } else {
                 headerRow.innerHTML = `
-                    <th class="px-6 py-5 border-b border-white/5">No</th>
-                    <th class="px-6 py-5 border-b border-white/5">Nama Lengkap</th>
-                    <th class="px-6 py-5 border-b border-white/5">NIS / NISN</th>
-                    <th class="px-6 py-5 border-b border-white/5 text-center">Kelas</th>
-                    <th class="px-6 py-5 border-b border-white/5 text-right status-col">Status</th>
+                    <th class="px-6 py-4 border-b border-slate-200">No</th>
+                    <th class="px-6 py-4 border-b border-slate-200">Nama Lengkap</th>
+                    <th class="px-6 py-4 border-b border-slate-200">NIS / NISN</th>
+                    <th class="px-6 py-4 border-b border-slate-200 text-center">Kelas</th>
+                    <th class="px-6 py-4 border-b border-slate-200 text-right status-col">Status</th>
                 `;
 
                 data.forEach((siswa, index) => {
                     const row = `
-                        <tr class="border-b border-white/5 group">
-                            <td class="px-6 py-4 text-gray-500 font-mono text-xs">${index + 1}</td>
-                            <td class="px-6 py-4 uppercase font-bold tracking-tight">${siswa.nama}</td>
-                            <td class="px-6 py-4 text-gray-400 font-mono text-xs">${siswa.nis}</td>
-                            <td class="px-6 py-4 text-center">
-                                <span class="bg-cyan-500/10 text-cyan-400 px-3 py-1 rounded text-[10px] font-black uppercase">
+                        <tr class="border-b border-slate-100 hover:bg-blue-50/50 group">
+                            <td class="px-6 py-3.5 text-slate-500 font-mono text-xs">${index + 1}</td>
+                            <td class="px-6 py-3.5 uppercase font-bold tracking-tight text-slate-800">${siswa.nama}</td>
+                            <td class="px-6 py-3.5 text-slate-500 font-mono text-xs">${siswa.nis}</td>
+                            <td class="px-6 py-3.5 text-center">
+                                <span class="bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded text-[10px] font-black uppercase">
                                     ${siswa.kelas}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right status-col">
-                                <span class="text-green-500 text-[10px] font-black uppercase tracking-tighter">
+                            <td class="px-6 py-3.5 text-right status-col">
+                                <span class="text-emerald-600 text-[10px] font-black uppercase tracking-tighter">
                                     <i class="fa-solid fa-circle-check mr-1"></i> Terverifikasi
                                 </span>
                             </td>

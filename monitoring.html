@@ -20,7 +20,7 @@
 
         body {
             font-family: 'Chakra Petch', sans-serif;
-            background-color: var(--bg-deep);
+            background-color: transparent;
             color: #1e293b; /* Teks utama slate-gelap agar mudah terbaca di latar terang */
             height: 100vh;
             display: flex;
@@ -29,21 +29,21 @@
             position: relative;
         }
 
-        /* Mengambil penuh skema background-overlay dari index.html terbaru */
+        /* Background Gradasi Seragam di Semua Modul */
         .background-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background-color: rgba(224, 242, 254, 0.75); 
-            background-image: 
-                linear-gradient(rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(rgba(224, 242, 254, 0.94), rgba(224, 242, 254, 0.94)),
-                url('logomk.png'); /* Sesuai aset gambar terbaru */
+            background-color: #93c5fd;
+            background-image:
+                linear-gradient(rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
+                linear-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(135deg, rgba(125, 211, 252, 0.85) 0%, rgba(191, 219, 254, 0.80) 35%, rgba(199, 210, 254, 0.83) 70%, rgba(165, 243, 252, 0.86) 100%),
+                url('logosmk.png');
             background-position: 0 0, 0 0, 0 0, 0 0, center, center;
             background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
             background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, auto, auto 35vh;

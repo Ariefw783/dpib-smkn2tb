@@ -14,25 +14,52 @@
     <script src="datasiswa.js"></script>
 
     <style>
-        /* Latar Belakang Gradasi Multi-Stop + Kisi Grid + Watermark Logo */
+        /* Background Gradasi Seragam di Semua Modul */
         .background-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background-color: #dbeafe;
+            background-color: #93c5fd;
             background-image:
-                linear-gradient(rgba(100, 116, 139, 0.11) 1.5px, transparent 1.2px),
-                linear-gradient(90deg, rgba(100, 116, 139, 0.11) 1.5px, transparent 1.2px),
-                linear-gradient(rgba(100, 116, 139, 0.08) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
-                linear-gradient(135deg, rgba(186, 230, 253, 0.86) 0%, rgba(224, 242, 254, 0.84) 45%, rgba(224, 231, 255, 0.86) 80%, rgba(207, 250, 254, 0.88) 100%),
+                linear-gradient(rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
+                linear-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+                linear-gradient(135deg, rgba(125, 211, 252, 0.85) 0%, rgba(191, 219, 254, 0.80) 35%, rgba(199, 210, 254, 0.83) 70%, rgba(165, 243, 252, 0.86) 100%),
                 url('logosmk.png');
             background-position: 0 0, 0 0, 0 0, 0 0, center, center;
             background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
             background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, auto, auto 35vh;
             z-index: -10;
+        }
+
+        /* Ukuran Pratinjau Kamera 1:1 Responsif (Besar & Proporsional di Ponsel hingga Desktop) */
+        .cam-square-box {
+            width: min(65vw, 255px);
+            height: min(65vw, 255px);
+            aspect-ratio: 1 / 1;
+        }
+        @media (max-height: 740px) and (max-width: 1023px) {
+            .cam-square-box {
+                width: 190px;
+                height: 190px;
+            }
+        }
+        @media (max-height: 640px) and (max-width: 1023px) {
+            .cam-square-box {
+                width: 150px;
+                height: 150px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .cam-square-box {
+                width: 100%;
+                max-width: 360px;
+                height: auto;
+                aspect-ratio: 1 / 1;
+            }
         }
 
         * {
@@ -207,36 +234,36 @@
         </div>
 
         <!-- Panel Utama 12-Kolom (Kamera Live 1:1 + Form Kilat) -->
-        <section class="w-full max-w-6xl flex-1 min-h-0 bg-white/85 backdrop-blur-md p-2.5 sm:p-5 lg:p-6 rounded-2xl shadow-sm border border-white/90 flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-4 lg:gap-7 overflow-hidden">
+        <section class="w-full max-w-6xl flex-1 min-h-0 bg-white/78 backdrop-blur-md p-2.5 sm:p-5 lg:p-6 rounded-2xl shadow-sm border border-white/85 flex flex-col lg:grid lg:grid-cols-12 gap-2 sm:gap-4 lg:gap-7 overflow-hidden">
 
-            <!-- KOLOM KAMERA LIVE 1:1 (Side-by-Side di HP, Vertikal di Desktop) -->
-            <div class="lg:col-span-5 flex-shrink-0 flex flex-col justify-center gap-2 no-print">
+            <!-- KOLOM KAMERA LIVE 1:1 (Tengah Atas pada HP, Kolom Kiri pada Desktop) -->
+            <div class="lg:col-span-5 flex-shrink-0 flex flex-col justify-center gap-1.5 no-print">
 
-                <!-- Area Kamera Aktif (Rasio 1:1 di Semua Layar) -->
-                <div id="camera-wrapper" class="flex flex-row lg:flex-col items-center lg:items-stretch gap-2.5 sm:gap-3.5">
+                <!-- Area Kamera Aktif (Rasio 1:1 Besar di Ponsel & Desktop) -->
+                <div id="camera-wrapper" class="flex flex-col items-center gap-2">
                     <!-- Kotak Pratinjau Kamera 1:1 -->
-                    <div id="scanner-container" class="relative w-[124px] h-[124px] sm:w-[156px] sm:h-[156px] lg:w-full lg:max-w-[360px] lg:h-auto aspect-square bg-slate-900 rounded-xl sm:rounded-2xl overflow-hidden shadow-inner border border-slate-800 flex items-center justify-center flex-shrink-0 lg:mx-auto">
+                    <div id="scanner-container" class="cam-square-box relative bg-slate-900 rounded-2xl overflow-hidden shadow-inner border border-slate-800 flex items-center justify-center flex-shrink-0 mx-auto">
                         <video id="webcam" class="w-full h-full object-cover" autoplay playsinline muted></video>
                         <img id="frozen-preview" src="" alt="Foto Terkunci" class="hidden w-full h-full object-cover">
 
                         <!-- Laser & Guide Overlay -->
                         <div id="camera-overlay-guides" class="absolute inset-0 pointer-events-none">
                             <div class="scanner-laser"></div>
-                            <div class="absolute inset-1.5 sm:inset-3 border border-dashed border-blue-400/50 rounded-lg sm:rounded-xl flex flex-col justify-between p-1 sm:p-2">
-                                <span class="mx-auto bg-slate-900/75 text-blue-200 text-[7px] sm:text-[10px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full backdrop-blur-sm text-center leading-tight">
+                            <div class="absolute inset-2 sm:inset-3 border border-dashed border-blue-400/50 rounded-xl flex flex-col justify-between p-1.5 sm:p-2">
+                                <span class="mx-auto bg-slate-900/75 text-blue-200 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm text-center leading-tight">
                                     Siswa &amp; Kode Alat
                                 </span>
-                                <span class="hidden lg:inline-block mx-auto bg-slate-900/70 text-white/90 text-[9px] font-medium px-2 py-0.5 rounded-full">
+                                <span class="mx-auto bg-slate-900/70 text-white/90 text-[8px] sm:text-[9px] font-medium px-2 py-0.5 rounded-full">
                                     Jepret otomatis saat klik Catat
                                 </span>
                             </div>
                         </div>
 
                         <!-- Camera Error Notice (Non-blocking) -->
-                        <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 p-2 sm:p-4 text-center flex flex-col justify-center items-center gap-1 text-amber-300">
-                            <i class="fa-solid fa-video-slash text-base sm:text-2xl"></i>
-                            <p class="text-[10px] sm:text-xs font-bold text-white leading-tight">Kamera Nonaktif</p>
-                            <p id="camera-error-msg" class="text-[8px] sm:text-[10px] text-slate-300 leading-tight">Matikan Foto: OFF untuk melanjutkan.</p>
+                        <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 p-3 sm:p-4 text-center flex flex-col justify-center items-center gap-1.5 text-amber-300">
+                            <i class="fa-solid fa-video-slash text-xl sm:text-2xl"></i>
+                            <p class="text-[11px] sm:text-xs font-bold text-white leading-tight">Kamera Nonaktif</p>
+                            <p id="camera-error-msg" class="text-[9px] sm:text-[10px] text-slate-300 leading-tight">Matikan Foto untuk melanjutkan.</p>
                         </div>
 
                         <div id="shutter-flash-layer" class="hidden absolute inset-0 bg-white pointer-events-none"></div>
@@ -244,34 +271,25 @@
 
                     <canvas id="canvas-photo" class="hidden"></canvas>
 
-                    <!-- Status & Tombol Kontrol Kamera (Di kanan kotak 1:1 pada HP, di bawah kotak 1:1 pada Desktop) -->
-                    <div class="flex-1 min-w-0 w-full flex flex-col justify-between gap-1.5 sm:gap-2 lg:max-w-[360px] lg:mx-auto">
-                        <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span id="camera-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
-                                <span id="camera-status-text" class="text-[10px] sm:text-xs font-bold text-slate-700 truncate">Kamera 1:1 Aktif</span>
-                            </div>
-                            <button type="button" id="btn-toggle-camera" class="px-2 py-0.5 sm:py-1 rounded-lg text-[9px] sm:text-[11px] font-bold uppercase tracking-wide bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center gap-1 flex-shrink-0">
-                                <i class="fa-solid fa-camera"></i>
-                                <span id="label-toggle-camera">ON</span>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
-                            <button type="button" id="btn-flip-camera" class="py-1.5 sm:py-2 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
-                                <i class="fa-solid fa-camera-rotate text-blue-600"></i>
-                                <span id="label-facing">Kamera Belakang</span>
-                            </button>
-                            <button type="button" id="btn-freeze-photo" class="py-1.5 sm:py-2 px-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
-                                <i class="fa-solid fa-lock text-blue-600"></i>
-                                <span id="label-freeze">Kunci Foto</span>
-                            </button>
-                        </div>
+                    <!-- Bar Kontrol Kamera 1 Baris (3 Tombol Sejajar) -->
+                    <div class="grid grid-cols-3 gap-1.5 w-full max-w-[360px] mx-auto">
+                        <button type="button" id="btn-toggle-camera" class="py-1.5 sm:py-2 px-2 rounded-xl text-[10px] sm:text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-camera"></i>
+                            <span id="label-toggle-camera">Foto: ON</span>
+                        </button>
+                        <button type="button" id="btn-flip-camera" class="py-1.5 sm:py-2 px-2 rounded-xl border border-slate-200 bg-white/90 hover:bg-slate-100 text-slate-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all">
+                            <i class="fa-solid fa-camera-rotate text-blue-600"></i>
+                            <span id="label-facing" class="truncate">Belakang</span>
+                        </button>
+                        <button type="button" id="btn-freeze-photo" class="py-1.5 sm:py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all">
+                            <i class="fa-solid fa-lock text-blue-600"></i>
+                            <span id="label-freeze" class="truncate">Kunci Foto</span>
+                        </button>
                     </div>
                 </div>
 
                 <!-- Banner Saat Foto OFF (Tanpa Kotak Video) -->
-                <div id="camera-off-banner" class="hidden bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2 text-[10px] sm:text-xs text-slate-600">
+                <div id="camera-off-banner" class="hidden bg-white/80 border border-dashed border-slate-300 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2 text-[10px] sm:text-xs text-slate-600">
                     <div class="flex items-center gap-2 min-w-0">
                         <i class="fa-solid fa-bolt text-amber-500 flex-shrink-0"></i>
                         <span class="truncate font-semibold">Mode cepat tanpa foto aktif</span>
@@ -941,7 +959,7 @@
 
         document.getElementById("btn-flip-camera").addEventListener("click", () => {
             cameraFacing = cameraFacing === "environment" ? "user" : "environment";
-            document.getElementById("label-facing").textContent = cameraFacing === "environment" ? "Kamera Belakang" : "Kamera Depan";
+            document.getElementById("label-facing").textContent = cameraFacing === "environment" ? "Belakang" : "Depan";
             resetFrozenPhoto();
             startCamera();
         });
