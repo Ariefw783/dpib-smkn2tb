@@ -6,6 +6,7 @@
     <title>Absensi Guru TKP DPIB - SMKN2TB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Firebase SDK Compat (Required for integration) -->
@@ -93,7 +94,7 @@
         .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
         @media print {
-            #sidebar, #overlay, header, #filter-container, button { display: none !important; }
+            #sidebar, #overlay, header, footer, #sub-toolbar, #filter-container, button, #process-loader, .background-overlay { display: none !important; }
             body { background: white !important; background-image: none !important; margin: 0; padding: 0; }
             main { padding: 0 !important; margin: 0 !important; width: 100% !important; overflow: visible !important; }
             #main-content { max-width: 100% !important; width: 100% !important; margin: 0 !important; }
@@ -109,12 +110,12 @@
         }
     </style>
 </head>
-<body class="flex min-h-screen">
+<body class="flex flex-col min-h-screen">
 
     <div class="background-overlay"></div>
 
     <!-- Pop-up Loading Proses Profesional -->
-    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
             <div class="relative w-11 h-11 flex items-center justify-center">
                 <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
@@ -127,9 +128,9 @@
         </div>
     </div>
 
-    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden"></div>
+    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden no-print"></div>
 
-    <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl sidebar-closed flex flex-col border-r border-slate-200">
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl sidebar-closed flex flex-col border-r border-slate-200 no-print">
         <div class="p-8 border-b border-slate-100">
             <div class="flex flex-col items-center gap-4">
                 <img src="logosmk.png" alt="Logo SMK" class="w-20 h-20 object-contain drop-shadow-md" onerror="this.src='https://via.placeholder.com/80?text=Logo+SMK'">
@@ -141,9 +142,9 @@
         </div>
 
         <nav class="p-6 space-y-2 flex-1">
-            <button onclick="window.location.href='index.html'" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">
+            <button onclick="handleBackToPortal(event)" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">
                 <i data-lucide="home" class="w-5 h-5"></i>
-                <span class="text-sm">HOME</span>
+                <span class="text-sm">Portal Utama</span>
             </button>
             <button onclick="changeView('input')" id="nav-input" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-200 text-left">
                 <i data-lucide="edit-3" class="w-5 h-5"></i>
@@ -174,30 +175,60 @@
         </div>
     </aside>
 
-    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/50 px-4 md:px-8 py-4 flex items-center justify-between sticky top-0 z-30">
-            <div class="flex items-center gap-3 md:gap-5">
-                <button onclick="toggleSidebar()" class="p-3 hover:bg-white rounded-2xl shadow-sm border border-slate-100 transition-all active:scale-95">
-                    <i data-lucide="menu" class="w-6 h-6 text-slate-600"></i>
-                </button>
-                <div>
-                    <h1 id="view-title" class="text-sm sm:text-base md:text-lg font-extrabold text-slate-800 uppercase tracking-tight">Dashboard Absensi</h1>
-                    <p id="view-subtitle" class="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase mt-0.5 tracking-wider">Mengsinkronkan...</p>
-                </div>
-            </div>
-            <div id="filter-container" class="flex items-center gap-2"></div>
-        </header>
+    <!-- Header (Seragam Semua Modul) -->
+    <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-40 flex-shrink-0 no-print">
+        <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2.5">
+            <a href="index.html" onclick="handleBackToPortal(event)" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Portal</span>
+                <span class="hidden sm:inline">Utama</span>
+            </a>
 
-        <main class="p-4 md:p-8 w-full flex-1 overflow-y-auto custom-scroll">
-            <div id="main-content" class="w-full max-w-[1600px] mx-auto"></div>
-        </main>
+            <div class="text-right flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight uppercase leading-none truncate">ATTENDANCE DPIB-TKP</h1>
+                    <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                        <span id="current-date" class="hidden sm:inline text-[10px] md:text-xs font-bold text-slate-500">Memuat tanggal</span>
+                        <span class="hidden sm:inline text-slate-300 text-[10px]">•</span>
+                        <span id="current-time" class="text-[10px] sm:text-xs font-mono text-blue-700 font-bold">00:00:00 WIB</span>
+                    </div>
+                </div>
+                <img src="logosmk.png" alt="Logo SMK" class="h-8 w-8 sm:h-10 sm:w-10 md:h-11 md:w-11 object-contain flex-shrink-0" onerror="this.src='https://placehold.co/100x100?text=SMK'">
+            </div>
+        </div>
+    </header>
+
+    <!-- Toolbar Sub-Navigasi & Filter Absensi -->
+    <div id="sub-toolbar" class="w-full bg-white/75 backdrop-blur-md border-b border-slate-200/80 px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 flex-wrap z-30 flex-shrink-0 no-print">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button onclick="toggleSidebar()" aria-label="Buka menu navigasi" class="p-2.5 bg-white hover:bg-blue-50 rounded-xl shadow-xs border border-slate-200 text-slate-700 hover:text-blue-600 transition-all active:scale-95 flex-shrink-0">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+                <h2 id="view-title" class="text-xs sm:text-sm md:text-base font-extrabold text-slate-800 uppercase tracking-tight truncate">Dashboard Input Absensi</h2>
+                <p id="view-subtitle" class="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase mt-0.5 tracking-wider truncate">Menyinkronkan data...</p>
+            </div>
+        </div>
+        <div id="filter-container" class="flex items-center gap-2 flex-wrap"></div>
     </div>
 
-    <div id="note-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4">
+    <main class="p-4 md:p-8 w-full flex-1 overflow-y-auto custom-scroll">
+        <div id="main-content" class="w-full max-w-[1600px] mx-auto"></div>
+    </main>
+
+    <!-- Footer (Seragam Semua Modul) -->
+    <footer class="w-full bg-gradient-to-t from-slate-200/90 to-slate-100/90 backdrop-blur-md border-t-2 border-slate-300 py-2.5 sm:py-3 flex-shrink-0 no-print">
+        <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 flex flex-row justify-between items-center gap-2 text-[10px] sm:text-xs">
+            <p class="text-slate-600 font-bold tracking-wide truncate">© 2026 DPIB &amp; TKP | SMKN2TB</p>
+            <p class="font-bold text-blue-700 uppercase tracking-wider flex-shrink-0">Design &amp; Dev by Arf</p>
+        </div>
+    </footer>
+
+    <div id="note-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-[2.5rem] p-8 md:p-10 max-w-lg w-full shadow-2xl scale-95 transition-all">
             <h3 class="text-2xl font-black text-slate-800 mb-2 text-left">Detail Acara Khusus</h3>
             <p class="text-[10px] text-slate-400 font-bold uppercase mb-6 tracking-widest text-left">Input jenis kegiatan (Dinas/Workshop/Libur).</p>
-            <textarea id="note-text" class="w-full h-40 bg-slate-50 border-2 border-slate-100 rounded-3xl p-6 text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all mb-8" placeholder="Contoh: DINAS LUAR PROVINSI"></textarea>
+            <textarea id="note-text" class="w-full h-40 bg-slate-50 border-2 border-slate-100 rounded-3xl p-6 text-sm font-bold focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all mb-8" placeholder="Tuliskan keterangan kegiatan khusus"></textarea>
             <div class="grid grid-cols-2 gap-4 text-center">
                 <button onclick="closeNoteModal()" class="py-4 font-bold text-slate-500 hover:bg-slate-100 rounded-2xl transition-all">Batal</button>
                 <button onclick="saveNote()" class="py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-200 active:scale-95 transition-all">Simpan</button>
@@ -264,22 +295,56 @@
         const firestore = firebase.firestore();
         const appId = 'dpib-system-v2';
 
-        function showProcessLoader(title, subtitle) {
+        let loaderShownAt = performance.now();
+
+        function updateHeaderClock() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            const dateEl = document.getElementById('current-date');
+            const timeEl = document.getElementById('current-time');
+            if (dateEl) dateEl.textContent = `${DAYS_ID[d.getDay()]}, ${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`;
+            if (timeEl) timeEl.textContent = `${hh}:${mm}:${ss} WIB`;
+        }
+        setInterval(updateHeaderClock, 1000);
+        updateHeaderClock();
+
+        async function showProcessLoader(title, subtitle) {
             const el = document.getElementById('process-loader');
             if (!el) return;
             document.getElementById('loader-title').textContent = title || 'Memproses Data';
             document.getElementById('loader-subtitle').textContent = subtitle || 'Mohon tunggu sebentar';
             el.classList.remove('hidden');
+            loaderShownAt = performance.now();
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         }
-        function hideProcessLoader() {
+        async function hideProcessLoader(minVisibleMs = 480) {
+            const el = document.getElementById('process-loader');
+            if (!el || el.classList.contains('hidden')) return;
+            const elapsed = performance.now() - loaderShownAt;
+            if (elapsed < minVisibleMs) {
+                await new Promise(r => setTimeout(r, minVisibleMs - elapsed));
+            }
+            el.classList.add('hidden');
+        }
+        window.addEventListener('pageshow', () => {
             const el = document.getElementById('process-loader');
             if (el) el.classList.add('hidden');
+        });
+        setTimeout(() => hideProcessLoader(250), 4500);
+
+        async function handleBackToPortal(event) {
+            if (event) event.preventDefault();
+            await showProcessLoader('Kembali ke Dashboard', 'Membuka Portal Utama DPIB-TKP...');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 350);
         }
-        setTimeout(hideProcessLoader, 4500);
 
         // Firebase Sync Logic
         async function initFirebaseSync() {
-            showProcessLoader('Sinkronisasi Data Absensi', 'Memeriksa cache lokal & menghubungkan Cloud Firestore...');
+            await showProcessLoader('Sinkronisasi Data Absensi', 'Memeriksa cache lokal & menghubungkan Cloud Firestore...');
             try {
                 await auth.signInAnonymously();
                 const colRef = firestore.collection('artifacts').doc(appId).collection('public').doc('data').collection('attendance');
@@ -290,11 +355,11 @@
                     });
                     localStorage.setItem('smkn2_abs_final', JSON.stringify(db));
                     renderContent();
-                    hideProcessLoader();
-                }, (error) => { console.error("Sync Error:", error); hideProcessLoader(); });
+                    hideProcessLoader(500);
+                }, (error) => { console.error("Sync Error:", error); hideProcessLoader(300); });
             } catch (err) {
                 console.error("Auth Error:", err);
-                hideProcessLoader();
+                hideProcessLoader(300);
             }
         }
 
@@ -310,9 +375,17 @@
 
         function getMandatoryDay(t, date) { return t.dailyHours[DAYS_ID[date.getDay()]] || 0; }
         function getEntry(name, dateStr) { return db[dateStr] && db[dateStr][name] ? db[dateStr][name] : { hours: [], status: "Tanpa Keterangan", note: "" }; }
-        function printReport() { window.print(); }
+        async function printReport() {
+            await showProcessLoader('Menyiapkan Dokumen Cetak', 'Menyusun rekap absensi pengajar...');
+            await hideProcessLoader(400);
+            window.print();
+        }
 
-        function changeView(view, pushState = true) {
+        async function changeView(view, pushState = true, withLoader = true) {
+            if (withLoader) {
+                const labels = { input: 'Form Absen', harian: 'Rekap Harian', mingguan: 'Rekap Mingguan', bulanan: 'Rekap Bulanan' };
+                await showProcessLoader(`Membuka ${labels[view] || 'Tampilan'}`, 'Memuat data kehadiran pengajar...');
+            }
             currentView = view;
             const navs = ['input', 'harian', 'mingguan', 'bulanan'];
             navs.forEach(v => {
@@ -322,6 +395,7 @@
             renderFilters(); renderContent();
             if (pushState) history.pushState({view: view}, '', '#' + view);
             if(window.innerWidth < 1024) { const sidebar = document.getElementById('sidebar'); if(!sidebar.classList.contains('sidebar-closed')) toggleSidebar(); }
+            if (withLoader) await hideProcessLoader(320);
         }
 
         // History API Integration
@@ -342,16 +416,23 @@
             }
         });
 
+        async function applyFilterWithLoader(setterFn) {
+            await showProcessLoader('Memuat Data Absensi', 'Memperbarui filter tanggal & rekap...');
+            setterFn();
+            renderContent();
+            await hideProcessLoader(300);
+        }
+
         function renderFilters() {
             const area = document.getElementById('filter-container');
             const titleEl = document.getElementById('view-title');
             titleEl.innerText = { 'input': 'Dashboard Input Absensi', 'harian': 'Rekap Kehadiran Harian', 'mingguan': 'Rekapitulasi Mingguan', 'bulanan': 'Rekapitulasi Bulanan' }[currentView];
 
             let html = '';
-            if (currentView === 'input' || currentView === 'harian') html += `<input type="date" value="${filterDate}" onchange="filterDate=this.value; renderContent()" class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm outline-none">`;
-            else if (currentView === 'mingguan') html += `<select onchange="filterWeek=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm">${[1,2,3,4,5].map(w => `<option value="${w}" ${filterWeek === w ? 'selected' : ''}>Minggu ${w}</option>`).join('')}</select><select onchange="filterMonth=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
-            else html += `<select onchange="filterMonth=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select><select onchange="filterYear=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm">${[2025, 2026, 2027].map(y => `<option value="${y}" ${filterYear === y ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
-            if (currentView !== 'input') html += `<button onclick="printReport()" class="flex items-center gap-2 bg-slate-800 text-white px-5 py-2.5 rounded-2xl text-xs font-bold shadow-lg hover:bg-slate-700 active:scale-95 transition-all"><i data-lucide="printer" class="w-4 h-4"></i><span>Cetak PDF</span></button>`;
+            if (currentView === 'input' || currentView === 'harian') html += `<input type="date" value="${filterDate}" onchange="applyFilterWithLoader(() => filterDate=this.value)" class="bg-white border border-slate-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-700 shadow-sm outline-none">`;
+            else if (currentView === 'mingguan') html += `<select onchange="applyFilterWithLoader(() => filterWeek=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${[1,2,3,4,5].map(w => `<option value="${w}" ${filterWeek === w ? 'selected' : ''}>Minggu ${w}</option>`).join('')}</select><select onchange="applyFilterWithLoader(() => filterMonth=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+            else html += `<select onchange="applyFilterWithLoader(() => filterMonth=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select><select onchange="applyFilterWithLoader(() => filterYear=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${[2025, 2026, 2027].map(y => `<option value="${y}" ${filterYear === y ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
+            if (currentView !== 'input') html += `<button onclick="printReport()" class="flex items-center gap-2 bg-slate-800 text-white px-5 py-2 rounded-2xl text-xs font-bold shadow-lg hover:bg-slate-700 active:scale-95 transition-all"><i data-lucide="printer" class="w-4 h-4"></i><span>Cetak PDF</span></button>`;
             area.innerHTML = html; lucide.createIcons();
         }
 
@@ -413,14 +494,56 @@
             document.getElementById('main-content').innerHTML = html + `</tbody></table></div></div>`;
         }
 
-        function toggleHour(name, hour) { if (!db[filterDate]) db[filterDate] = {}; if (!db[filterDate][name]) db[filterDate][name] = { hours: [], status: "Hadir Sebagian", note: "" }; const idx = db[filterDate][name].hours.indexOf(hour); if (idx > -1) db[filterDate][name].hours.splice(idx, 1); else db[filterDate][name].hours.push(hour); saveToLocal(); renderContent(); }
-        function updateFullStatus(name, status) { if (!db[filterDate]) db[filterDate] = {}; const t = PROCESSED_TEACHERS.find(m => m.name === name); const sched = t.schedule[DAYS_ID[new Date(filterDate).getDay()]]; if (['Hadir Penuh', 'Acara Khusus'].includes(status)) { const h = []; if(sched) sched.forEach(s => { for(let j=s.hours[0]; j<=s.hours[1]; j++) h.push(j); }); db[filterDate][name] = { hours: h, status, note: "" }; if (status === 'Acara Khusus') { activeKey = { date: filterDate, name }; document.getElementById('note-text').value = ""; document.getElementById('note-modal').classList.remove('hidden'); return; } } else { db[filterDate][name] = { hours: [], status, note: "" }; } saveToLocal(); renderContent(); }
-        function saveNote() { const val = document.getElementById('note-text').value; if (activeKey) { if(!db[activeKey.date][activeKey.name]) db[activeKey.date][activeKey.name] = { hours: [], status: "", note: "" }; db[activeKey.date][activeKey.name].note = val; db[activeKey.date][activeKey.name].status = "Acara Khusus"; } closeNoteModal(); saveToLocal(); renderContent(); }
+        async function toggleHour(name, hour) {
+            await showProcessLoader('Menyimpan Kehadiran', 'Memperbarui jam mengajar & menyinkronkan ke cloud...');
+            if (!db[filterDate]) db[filterDate] = {};
+            if (!db[filterDate][name]) db[filterDate][name] = { hours: [], status: "Hadir Sebagian", note: "" };
+            const idx = db[filterDate][name].hours.indexOf(hour);
+            if (idx > -1) db[filterDate][name].hours.splice(idx, 1); else db[filterDate][name].hours.push(hour);
+            saveToLocal();
+            renderContent();
+            await hideProcessLoader(320);
+        }
+        async function updateFullStatus(name, status) {
+            if (!db[filterDate]) db[filterDate] = {};
+            const t = PROCESSED_TEACHERS.find(m => m.name === name);
+            const sched = t.schedule[DAYS_ID[new Date(filterDate).getDay()]];
+            if (['Hadir Penuh', 'Acara Khusus'].includes(status)) {
+                const h = [];
+                if(sched) sched.forEach(s => { for(let j=s.hours[0]; j<=s.hours[1]; j++) h.push(j); });
+                db[filterDate][name] = { hours: h, status, note: "" };
+                if (status === 'Acara Khusus') {
+                    activeKey = { date: filterDate, name };
+                    document.getElementById('note-text').value = "";
+                    document.getElementById('note-modal').classList.remove('hidden');
+                    return;
+                }
+            } else {
+                db[filterDate][name] = { hours: [], status, note: "" };
+            }
+            await showProcessLoader('Memperbarui Status', 'Menyimpan perubahan status kehadiran ke Cloud Firestore...');
+            saveToLocal();
+            renderContent();
+            await hideProcessLoader(360);
+        }
+        async function saveNote() {
+            const val = document.getElementById('note-text').value;
+            if (activeKey) {
+                if(!db[activeKey.date][activeKey.name]) db[activeKey.date][activeKey.name] = { hours: [], status: "", note: "" };
+                db[activeKey.date][activeKey.name].note = val;
+                db[activeKey.date][activeKey.name].status = "Acara Khusus";
+            }
+            closeNoteModal();
+            await showProcessLoader('Menyimpan Keterangan', 'Mengunggah detail acara khusus ke Cloud Firestore...');
+            saveToLocal();
+            renderContent();
+            await hideProcessLoader(360);
+        }
         function closeNoteModal() { document.getElementById('note-modal').classList.add('hidden'); }
 
         // Start App
         initFirebaseSync();
-        changeView('input', true);
+        changeView('input', true, false);
         lucide.createIcons();
     </script>
 </body>
