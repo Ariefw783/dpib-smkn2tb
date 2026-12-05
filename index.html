@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>DPIB DIGITAL DASHBOARD | SMKN 2 Terbanggi Besar</title>
-    <meta name="description" content="Sistem Informasi dan Dashboard Digital DPIB SMKN 2 Terbanggi Besar">
-    <meta property="og:title" content="DPIB DIGITAL DASHBOARD | SMKN 2 Terbanggi Besar">
-    <meta property="og:description" content="Sistem Informasi dan Dashboard Digital DPIB SMKN 2 Terbanggi Besar">
+    <title>DPIB-TKP DIGITAL DASHBOARD | SMKN 2 Terbanggi Besar</title>
+    <meta name="description" content="Sistem Informasi dan Dashboard Digital DPIB-TKP SMKN 2 Terbanggi Besar">
+    <meta property="og:title" content="DPIB-TKP DIGITAL DASHBOARD | SMKN 2 Terbanggi Besar">
+    <meta property="og:description" content="Sistem Informasi dan Dashboard Digital DPIB-TKP SMKN 2 Terbanggi Besar">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2563eb">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,20 +14,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        /* Clean Light Drafting Grid + School Watermark (Gaya ABSENSI PKL) */
+        /* Latar Belakang Gradasi Multi-Stop + Kisi Grid + Watermark Logo */
         .background-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background-color: rgba(224, 242, 254, 0.75);
+            background-color: #dbeafe;
             background-image:
-                linear-gradient(rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(rgba(224, 242, 254, 0.94), rgba(224, 242, 254, 0.94)),
+                linear-gradient(rgba(100, 116, 139, 0.11) 1.5px, transparent 1.2px),
+                linear-gradient(90deg, rgba(100, 116, 139, 0.11) 1.5px, transparent 1.2px),
+                linear-gradient(rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+                linear-gradient(135deg, rgba(186, 230, 253, 0.86) 0%, rgba(224, 242, 254, 0.84) 45%, rgba(224, 231, 255, 0.86) 80%, rgba(207, 250, 254, 0.88) 100%),
                 url('logosmk.png');
             background-position: 0 0, 0 0, 0 0, 0 0, center, center;
             background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
@@ -56,7 +56,7 @@
             position: relative;
         }
 
-        /* Fallback scroll hanya untuk layar landscape sangat pendek (<= 520px) */
+        /* Fallback scroll hanya untuk layar sangat pendek (<= 520px) */
         @media (max-height: 520px) {
             body {
                 height: auto;
@@ -69,18 +69,41 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
+        /* Kartu Frosted Glass Eksekutif agar gradasi & watermark tetap terasa di HP/PC */
         .nav-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(226, 232, 240, 0.95);
-            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow:
+                0 10px 28px -8px rgba(15, 23, 42, 0.09),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
         }
+
+        .nav-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--card-accent, #2563eb);
+        }
+
+        .accent-blue { --card-accent: linear-gradient(90deg, #2563eb, #06b6d4); }
+        .accent-amber { --card-accent: linear-gradient(90deg, #f59e0b, #ea580c); }
+        .accent-emerald { --card-accent: linear-gradient(90deg, #10b981, #0d9488); }
+        .accent-rose { --card-accent: linear-gradient(90deg, #e11d48, #db2777); }
 
         @media (hover: hover) {
             .nav-card:hover {
-                transform: translateY(-4px);
-                border-color: #3b82f6;
-                box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.16);
+                transform: translateY(-5px);
+                background: rgba(255, 255, 255, 0.78);
+                border-color: rgba(59, 130, 246, 0.55);
+                box-shadow: 0 18px 34px -10px rgba(37, 99, 235, 0.2);
             }
         }
 
@@ -88,38 +111,35 @@
             transform: scale(0.985);
         }
 
-        /* Fluid Typography & Icon Sizing agar pas di HP hingga Monitor PC Besar */
-        .hero-greeting-fluid {
-            font-size: clamp(1rem, 1.5vw + 0.45rem, 1.875rem);
-        }
+        /* Fluid Typography & Icon Sizing */
         .clock-fluid {
-            font-size: clamp(1.05rem, 1.6vw + 0.45rem, 2rem);
+            font-size: clamp(0.95rem, 1.3vw + 0.4rem, 1.5rem);
         }
         .card-orb-fluid {
-            width: clamp(2.65rem, 3.2vw + 1.1rem, 4.5rem);
-            height: clamp(2.65rem, 3.2vw + 1.1rem, 4.5rem);
+            width: clamp(2.6rem, 3vw + 1.05rem, 4.25rem);
+            height: clamp(2.6rem, 3vw + 1.05rem, 4.25rem);
         }
         .card-icon-fluid {
-            font-size: clamp(1.05rem, 1.2vw + 0.45rem, 1.75rem);
+            font-size: clamp(1rem, 1.1vw + 0.42rem, 1.65rem);
         }
         .card-title-fluid {
-            font-size: clamp(0.8rem, 0.7vw + 0.48rem, 1.2rem);
+            font-size: clamp(0.8rem, 0.65vw + 0.48rem, 1.15rem);
         }
     </style>
 </head>
-<body class="bg-slate-50 flex flex-col justify-between relative">
+<body class="flex flex-col justify-between relative">
 
-    <!-- Latar Belakang Clean Light Grid & Watermark -->
+    <!-- Latar Belakang Gradasi Grid & Watermark -->
     <div class="background-overlay"></div>
 
-    <!-- Header (Gaya ABSENSI PKL) -->
-    <header class="w-full bg-gradient-to-b from-slate-200 via-slate-100 to-slate-200/95 border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md flex-shrink-0 z-40">
-        <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2 sm:py-3.5 flex justify-between items-center gap-2">
+    <!-- Header -->
+    <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md flex-shrink-0 z-40">
+        <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2">
             <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
                 <img src="logosmk.png" alt="Logo SMK" class="h-8 w-8 sm:h-11 sm:w-11 md:h-12 md:w-12 object-contain flex-shrink-0" onerror="this.src='https://placehold.co/100x100?text=SMK'">
                 <div class="min-w-0">
                     <h1 class="text-xs sm:text-base md:text-xl font-black tracking-tight text-slate-800 uppercase leading-none truncate">
-                        DPIB DIGITAL DASHBOARD
+                        DPIB-TKP DIGITAL DASHBOARD
                     </h1>
                     <p class="text-[9px] sm:text-xs text-blue-700 font-bold uppercase tracking-wider mt-0.5 truncate">
                         SMKN 2 Terbanggi Besar
@@ -128,116 +148,106 @@
             </div>
 
             <div class="flex items-center gap-2 flex-shrink-0">
-                <div class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+                <div class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/70 border border-emerald-200 text-emerald-700 shadow-xs">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Aktif</span>
+                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Sistem Aktif</span>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Container: Zero-Scroll Fit di HP & Fluid di Tablet/Laptop/PC -->
-    <main class="flex-1 min-h-0 w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3 sm:px-6 py-2.5 sm:py-5 lg:py-6 flex flex-col justify-between gap-2.5 sm:gap-4 lg:gap-6">
+    <!-- Main Container: Terpusat Proporsional & Memperlihatkan Background Gradasi -->
+    <main class="flex-1 min-h-0 w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-3 sm:py-6 flex flex-col justify-center gap-3 sm:gap-5">
 
-        <!-- Hero Welcome + Live Clock Card -->
-        <section class="w-full bg-white/95 border border-slate-200/90 rounded-2xl shadow-sm p-3 sm:p-5 lg:p-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 flex-shrink-0">
-            <div class="min-w-0">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1 sm:mb-1.5">
-                    <i class="fa-solid fa-compass-drafting text-[10px]"></i>
-                    <span>Portal Jurusan DPIB &amp; TKP</span>
-                </span>
-                <h2 id="greeting-text" class="hero-greeting-fluid font-extrabold text-slate-800 tracking-tight leading-snug">
-                    Selamat Datang di Portal Digital
-                </h2>
-                <p class="hidden sm:block text-xs md:text-sm text-slate-500 mt-1 max-w-2xl">
-                    Akses layanan terpadu peminjaman alat praktik, pemantauan komputer laboratorium, direktori siswa, dan presensi pengajar.
-                </p>
+        <!-- Strip Waktu & Tanggal Transparan (Tanpa Teks Sapaan/Portal) -->
+        <section class="w-full bg-white/45 backdrop-blur-md border border-white/75 rounded-2xl shadow-xs px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3 flex-shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-blue-600/10 border border-blue-200/70 text-blue-700 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-regular fa-calendar-days text-xs sm:text-sm"></i>
+                </div>
+                <span id="realtime-date" class="text-[11px] sm:text-xs md:text-sm font-bold text-slate-700 uppercase tracking-wide truncate">Memuat tanggal</span>
             </div>
-
-            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 sm:px-5 py-2 sm:py-3 flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center flex-shrink-0">
-                <div id="realtime-clock" class="clock-fluid font-mono font-bold text-blue-700 leading-none">00:00:00</div>
-                <div id="realtime-date" class="text-[9px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider sm:mt-1 text-right">Memuat tanggal</div>
-            </div>
+            <div id="realtime-clock" class="clock-fluid font-mono font-bold text-blue-700 leading-none flex-shrink-0">00:00:00 WIB</div>
         </section>
 
-        <!-- 4 Kartu Layanan Utama (2x2 di HP/Tablet, 4 Kolom di Laptop/PC) -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6 flex-1 min-h-0 items-stretch">
+        <!-- 4 Kartu Layanan Utama (Proporsional & Frosted Glass) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 my-auto">
 
             <!-- Card 1: Peminjaman Alat -->
-            <a href="peminjaman.html" class="nav-card rounded-2xl p-3 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group h-full">
-                <div class="flex-1 flex flex-col items-center justify-center w-full">
-                    <div class="card-orb-fluid rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-200 mb-2 sm:mb-4">
+            <a href="peminjaman.html" class="nav-card accent-blue rounded-2xl p-3.5 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group">
+                <div class="flex flex-col items-center w-full py-1 sm:py-2">
+                    <div class="card-orb-fluid rounded-2xl bg-blue-600/10 border border-blue-200/80 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-200 mb-2.5 sm:mb-4">
                         <i class="fa-solid fa-pen-ruler card-icon-fluid"></i>
                     </div>
-                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-blue-600 mb-0.5">Inventaris Lab</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-blue-700 mb-0.5">Inventaris Lab</span>
                     <h3 class="card-title-fluid font-extrabold text-slate-800 uppercase leading-tight">
                         Peminjaman Alat
                     </h3>
-                    <p class="hidden md:block text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xs">
+                    <p class="hidden md:block text-xs text-slate-600 mt-2 leading-relaxed max-w-xs">
                         Pencatatan peminjaman dan pengembalian alat praktik studio.
                     </p>
                 </div>
-                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-2 flex-shrink-0">
+                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-3 flex-shrink-0 shadow-sm">
                     <span>Buka Menu</span>
                     <i class="fa-solid fa-arrow-right text-[9px] sm:text-[10px]"></i>
                 </span>
             </a>
 
             <!-- Card 2: Pemakaian PC -->
-            <a href="monitoring.html" class="nav-card rounded-2xl p-3 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group h-full">
-                <div class="flex-1 flex flex-col items-center justify-center w-full">
-                    <div class="card-orb-fluid rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-200 mb-2 sm:mb-4">
+            <a href="monitoring.html" class="nav-card accent-amber rounded-2xl p-3.5 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group">
+                <div class="flex flex-col items-center w-full py-1 sm:py-2">
+                    <div class="card-orb-fluid rounded-2xl bg-amber-500/15 border border-amber-200/80 flex items-center justify-center text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-200 mb-2.5 sm:mb-4">
                         <i class="fa-solid fa-desktop card-icon-fluid"></i>
                     </div>
-                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-600 mb-0.5">Lab Komputer</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-700 mb-0.5">Lab Komputer</span>
                     <h3 class="card-title-fluid font-extrabold text-slate-800 uppercase leading-tight">
                         Pemakaian PC
                     </h3>
-                    <p class="hidden md:block text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xs">
+                    <p class="hidden md:block text-xs text-slate-600 mt-2 leading-relaxed max-w-xs">
                         Pemantauan penggunaan perangkat komputer laboratorium CAD.
                     </p>
                 </div>
-                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-amber-500 group-hover:bg-amber-600 text-slate-950 font-extrabold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-2 flex-shrink-0">
+                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-amber-500 group-hover:bg-amber-600 text-slate-950 font-extrabold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-3 flex-shrink-0 shadow-sm">
                     <span>Buka Menu</span>
                     <i class="fa-solid fa-arrow-right text-[9px] sm:text-[10px]"></i>
                 </span>
             </a>
 
             <!-- Card 3: Daftar Siswa -->
-            <a href="datasiswa.html" class="nav-card rounded-2xl p-3 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group h-full">
-                <div class="flex-1 flex flex-col items-center justify-center w-full">
-                    <div class="card-orb-fluid rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-200 mb-2 sm:mb-4">
+            <a href="datasiswa.html" class="nav-card accent-emerald rounded-2xl p-3.5 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group">
+                <div class="flex flex-col items-center w-full py-1 sm:py-2">
+                    <div class="card-orb-fluid rounded-2xl bg-emerald-500/15 border border-emerald-200/80 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-200 mb-2.5 sm:mb-4">
                         <i class="fa-solid fa-user-graduate card-icon-fluid"></i>
                     </div>
-                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-600 mb-0.5">Akademik</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">Akademik</span>
                     <h3 class="card-title-fluid font-extrabold text-slate-800 uppercase leading-tight">
                         Daftar Siswa
                     </h3>
-                    <p class="hidden md:block text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xs">
+                    <p class="hidden md:block text-xs text-slate-600 mt-2 leading-relaxed max-w-xs">
                         Direktori data peserta didik dan pembagian kelas aktif.
                     </p>
                 </div>
-                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-2 flex-shrink-0">
+                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-3 flex-shrink-0 shadow-sm">
                     <span>Buka Menu</span>
                     <i class="fa-solid fa-arrow-right text-[9px] sm:text-[10px]"></i>
                 </span>
             </a>
 
             <!-- Card 4: Attendance (Limited Access) -->
-            <button type="button" onclick="openAuthModal()" class="nav-card rounded-2xl p-3 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group h-full cursor-pointer">
-                <div class="flex-1 flex flex-col items-center justify-center w-full">
-                    <div class="card-orb-fluid rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors duration-200 mb-2 sm:mb-4">
+            <button type="button" onclick="openAuthModal()" class="nav-card accent-rose rounded-2xl p-3.5 sm:p-5 lg:p-6 flex flex-col items-center justify-between text-center group cursor-pointer">
+                <div class="flex flex-col items-center w-full py-1 sm:py-2">
+                    <div class="card-orb-fluid rounded-2xl bg-rose-500/15 border border-rose-200/80 flex items-center justify-center text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors duration-200 mb-2.5 sm:mb-4">
                         <i class="fa-solid fa-clipboard-user card-icon-fluid"></i>
                     </div>
-                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-0.5">Portal Pengajar</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-rose-700 mb-0.5">Portal Pengajar</span>
                     <h3 class="card-title-fluid font-extrabold text-slate-800 uppercase leading-tight">
                         Attendance
                     </h3>
-                    <p class="hidden md:block text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xs">
+                    <p class="hidden md:block text-xs text-slate-600 mt-2 leading-relaxed max-w-xs">
                         Sistem presensi dan jadwal mengajar khusus staf pengajar.
                     </p>
                 </div>
-                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-rose-600 group-hover:bg-rose-700 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-2 flex-shrink-0">
+                <span class="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-rose-600 group-hover:bg-rose-700 text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors mt-3 flex-shrink-0 shadow-sm">
                     <i class="fa-solid fa-lock text-[9px] sm:text-[10px]"></i>
                     <span>Akses Terbatas</span>
                 </span>
@@ -246,7 +256,7 @@
         </section>
     </main>
 
-    <!-- Password Modal (Clean Light) -->
+    <!-- Password Modal -->
     <div id="authModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
         <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 w-full max-w-sm shadow-2xl">
             <div class="flex items-start justify-between mb-3">
@@ -267,8 +277,8 @@
         </div>
     </div>
 
-    <!-- Footer (Gaya ABSENSI PKL) -->
-    <footer class="w-full bg-gradient-to-t from-slate-200 to-slate-100 border-t-2 border-slate-300 py-2 sm:py-3.5 flex-shrink-0">
+    <!-- Footer -->
+    <footer class="w-full bg-gradient-to-t from-slate-200/90 to-slate-100/90 backdrop-blur-md border-t-2 border-slate-300 py-2 sm:py-3.5 flex-shrink-0">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 flex flex-row justify-between items-center gap-2 text-[9px] sm:text-xs">
             <p class="text-slate-600 font-bold tracking-wide truncate">© 2026 DPIB &amp; TKP | SMKN2TB</p>
             <p class="font-bold text-blue-700 uppercase tracking-wider flex-shrink-0">Design &amp; Dev by Arf</p>
@@ -298,17 +308,6 @@
 
             document.getElementById('realtime-clock').innerText = `${hh}:${mm}:${ss} WIB`;
             document.getElementById('realtime-date').innerText = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-
-            const hour = now.getHours();
-            const greetingEl = document.getElementById('greeting-text');
-            if (greetingEl) {
-                let sapaan = 'Selamat Datang';
-                if (hour >= 4 && hour < 11) sapaan = 'Selamat Pagi';
-                else if (hour >= 11 && hour < 15) sapaan = 'Selamat Siang';
-                else if (hour >= 15 && hour < 18) sapaan = 'Selamat Sore';
-                else sapaan = 'Selamat Malam';
-                greetingEl.innerText = `${sapaan} di Portal Digital`;
-            }
         }
         setInterval(updateClock, 1000);
         updateClock();

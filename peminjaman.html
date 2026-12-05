@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>PEMINJAMAN ALAT | DPIB DIGITAL DASHBOARD</title>
-    <meta name="description" content="Sistem Peminjaman dan Pengembalian Alat Praktik DPIB SMKN 2 Terbanggi Besar">
+    <title>PEMINJAMAN ALAT | DPIB-TKP DIGITAL DASHBOARD</title>
+    <meta name="description" content="Sistem Peminjaman dan Pengembalian Alat Praktik DPIB-TKP SMKN 2 Terbanggi Besar">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2563eb">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,22 +14,20 @@
     <script src="datasiswa.js"></script>
 
     <style>
-        /* ========================================================== */
-        /* CLEAN LIGHT THEME (DNA ABSENSI PKL)                        */
-        /* ========================================================== */
+        /* Latar Belakang Gradasi Multi-Stop + Kisi Grid + Watermark Logo */
         .background-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background-color: rgba(224, 242, 254, 0.75);
+            background-color: #dbeafe;
             background-image:
-                linear-gradient(rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1.5px, transparent 1.2px),
-                linear-gradient(rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(90deg, rgba(148, 163, 184, 0.1) 1.2px, transparent 1px),
-                linear-gradient(rgba(224, 242, 254, 0.94), rgba(224, 242, 254, 0.94)),
+                linear-gradient(rgba(100, 116, 139, 0.11) 1.5px, transparent 1.2px),
+                linear-gradient(90deg, rgba(100, 116, 139, 0.11) 1.5px, transparent 1.2px),
+                linear-gradient(rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+                linear-gradient(135deg, rgba(186, 230, 253, 0.86) 0%, rgba(224, 242, 254, 0.84) 45%, rgba(224, 231, 255, 0.86) 80%, rgba(207, 250, 254, 0.88) 100%),
                 url('logosmk.png');
             background-position: 0 0, 0 0, 0 0, 0 0, center, center;
             background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
@@ -108,7 +106,7 @@
         }
 
         .btn-status-inactive {
-            background-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.9);
             color: #475569;
             border-color: #e2e8f0;
         }
@@ -149,9 +147,9 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 flex flex-col justify-between relative">
+<body class="flex flex-col justify-between relative">
 
-    <!-- Latar Belakang Clean Light Grid & Watermark -->
+    <!-- Latar Belakang Gradasi Grid & Watermark -->
     <div class="background-overlay"></div>
 
     <!-- System Loader Awal -->
@@ -165,8 +163,8 @@
     <!-- Floating Toast Notification -->
     <div id="toast-container" class="fixed top-4 right-4 z-[250] flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
 
-    <!-- Header Sistem (Compact agar pas di HP tanpa scroll) -->
-    <header class="w-full bg-gradient-to-b from-slate-200 via-slate-100 to-slate-200/95 border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md flex-shrink-0 z-40">
+    <!-- Header Sistem -->
+    <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md flex-shrink-0 z-40">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2 sm:py-3.5 flex justify-between items-center gap-2">
             <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -176,7 +174,7 @@
 
             <div class="text-right flex items-center gap-2 sm:gap-3 min-w-0">
                 <div class="min-w-0">
-                    <div class="text-xs sm:text-base md:text-lg font-black text-slate-800 tracking-tight leading-none truncate">PEMINJAMAN ALAT DPIB</div>
+                    <div class="text-xs sm:text-base md:text-lg font-black text-slate-800 tracking-tight leading-none truncate">PEMINJAMAN ALAT DPIB-TKP</div>
                     <div class="flex items-center justify-end gap-1.5 mt-0.5">
                         <span id="current-date" class="hidden sm:inline text-[10px] md:text-xs font-bold text-slate-500">Memuat tanggal</span>
                         <span class="hidden sm:inline text-slate-300 text-[10px]">•</span>
@@ -192,7 +190,7 @@
     <main class="flex-1 min-h-0 w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-2.5 sm:px-4 py-2 sm:py-4 flex flex-col items-center gap-2 sm:gap-3 overflow-hidden">
 
         <!-- Top Mode Switcher Bar -->
-        <div class="w-full max-w-6xl bg-white/95 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-3 gap-1 sm:gap-1.5 flex-shrink-0 no-print">
+        <div class="w-full max-w-6xl bg-white/80 backdrop-blur-md p-1 sm:p-1.5 rounded-xl sm:rounded-2xl shadow-sm border border-white/90 grid grid-cols-3 gap-1 sm:gap-1.5 flex-shrink-0 no-print">
             <button type="button" id="tab-btn-pinjam" class="py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all btn-status-active">
                 <i class="fa-solid fa-pen-ruler"></i>
                 <span>Pinjam Alat</span>
@@ -208,46 +206,37 @@
             </button>
         </div>
 
-        <!-- Panel Utama 12-Kolom (Kamera Live + Form Kilat) -->
-        <section class="w-full max-w-6xl flex-1 min-h-0 bg-white/95 p-2.5 sm:p-5 lg:p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-4 lg:gap-7 overflow-hidden">
+        <!-- Panel Utama 12-Kolom (Kamera Live 1:1 + Form Kilat) -->
+        <section class="w-full max-w-6xl flex-1 min-h-0 bg-white/85 backdrop-blur-md p-2.5 sm:p-5 lg:p-6 rounded-2xl shadow-sm border border-white/90 flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-4 lg:gap-7 overflow-hidden">
 
-            <!-- KOLOM KAMERA LIVE (Always-On, Compact di HP, Aspect 4:3 di Desktop) -->
-            <div class="lg:col-span-5 flex-shrink-0 flex flex-col gap-1.5 sm:gap-2.5 no-print">
-                <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2">
-                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                        <span id="camera-status-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
-                        <span id="camera-status-text" class="text-[10px] sm:text-xs font-bold text-slate-700 truncate">Kamera Dokumentasi Aktif</span>
-                    </div>
-                    <button type="button" id="btn-toggle-camera" class="px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wide bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center gap-1 flex-shrink-0">
-                        <i class="fa-solid fa-camera"></i>
-                        <span id="label-toggle-camera">Foto: ON</span>
-                    </button>
-                </div>
+            <!-- KOLOM KAMERA LIVE 1:1 (Side-by-Side di HP, Vertikal di Desktop) -->
+            <div class="lg:col-span-5 flex-shrink-0 flex flex-col justify-center gap-2 no-print">
 
-                <!-- Area Pratinjau Kamera -->
-                <div id="camera-wrapper" class="space-y-1.5 sm:space-y-2.5">
-                    <div id="scanner-container" class="relative w-full h-[126px] sm:h-[180px] lg:h-auto lg:aspect-[4/3] bg-slate-900 rounded-xl sm:rounded-2xl overflow-hidden shadow-inner border border-slate-800 flex items-center justify-center mx-auto">
+                <!-- Area Kamera Aktif (Rasio 1:1 di Semua Layar) -->
+                <div id="camera-wrapper" class="flex flex-row lg:flex-col items-center lg:items-stretch gap-2.5 sm:gap-3.5">
+                    <!-- Kotak Pratinjau Kamera 1:1 -->
+                    <div id="scanner-container" class="relative w-[124px] h-[124px] sm:w-[156px] sm:h-[156px] lg:w-full lg:max-w-[360px] lg:h-auto aspect-square bg-slate-900 rounded-xl sm:rounded-2xl overflow-hidden shadow-inner border border-slate-800 flex items-center justify-center flex-shrink-0 lg:mx-auto">
                         <video id="webcam" class="w-full h-full object-cover" autoplay playsinline muted></video>
                         <img id="frozen-preview" src="" alt="Foto Terkunci" class="hidden w-full h-full object-cover">
 
                         <!-- Laser & Guide Overlay -->
                         <div id="camera-overlay-guides" class="absolute inset-0 pointer-events-none">
                             <div class="scanner-laser"></div>
-                            <div class="absolute inset-2 sm:inset-4 border border-dashed border-blue-400/50 rounded-lg sm:rounded-xl flex flex-col justify-between p-1.5 sm:p-2">
-                                <span class="mx-auto bg-slate-900/75 text-blue-200 text-[8px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm">
-                                    Fokus: Siswa &amp; Kode Fisik Alat
+                            <div class="absolute inset-1.5 sm:inset-3 border border-dashed border-blue-400/50 rounded-lg sm:rounded-xl flex flex-col justify-between p-1 sm:p-2">
+                                <span class="mx-auto bg-slate-900/75 text-blue-200 text-[7px] sm:text-[10px] font-bold px-1.5 sm:px-2.5 py-0.5 rounded-full backdrop-blur-sm text-center leading-tight">
+                                    Siswa &amp; Kode Alat
                                 </span>
-                                <span class="hidden sm:inline-block mx-auto bg-slate-900/70 text-white/90 text-[9px] font-medium px-2 py-0.5 rounded-full">
+                                <span class="hidden lg:inline-block mx-auto bg-slate-900/70 text-white/90 text-[9px] font-medium px-2 py-0.5 rounded-full">
                                     Jepret otomatis saat klik Catat
                                 </span>
                             </div>
                         </div>
 
                         <!-- Camera Error Notice (Non-blocking) -->
-                        <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 p-3 text-center flex flex-col justify-center items-center gap-1.5 text-amber-300">
-                            <i class="fa-solid fa-video-slash text-lg sm:text-2xl"></i>
-                            <p class="text-[11px] sm:text-xs font-bold text-white">Kamera Tidak Dapat Diakses</p>
-                            <p id="camera-error-msg" class="text-[9px] sm:text-[10px] text-slate-300 leading-snug max-w-xs">Matikan Foto: OFF untuk mencatat tanpa foto.</p>
+                        <div id="camera-error-box" class="hidden absolute inset-0 bg-slate-900/95 p-2 sm:p-4 text-center flex flex-col justify-center items-center gap-1 text-amber-300">
+                            <i class="fa-solid fa-video-slash text-base sm:text-2xl"></i>
+                            <p class="text-[10px] sm:text-xs font-bold text-white leading-tight">Kamera Nonaktif</p>
+                            <p id="camera-error-msg" class="text-[8px] sm:text-[10px] text-slate-300 leading-tight">Matikan Foto: OFF untuk melanjutkan.</p>
                         </div>
 
                         <div id="shutter-flash-layer" class="hidden absolute inset-0 bg-white pointer-events-none"></div>
@@ -255,22 +244,41 @@
 
                     <canvas id="canvas-photo" class="hidden"></canvas>
 
-                    <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
-                        <button type="button" id="btn-flip-camera" class="py-1.5 sm:py-2 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-camera-rotate text-blue-600"></i>
-                            <span id="label-facing">Kamera Belakang</span>
-                        </button>
-                        <button type="button" id="btn-freeze-photo" class="py-1.5 sm:py-2 px-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-lock text-blue-600"></i>
-                            <span id="label-freeze">Kunci Foto</span>
-                        </button>
+                    <!-- Status & Tombol Kontrol Kamera (Di kanan kotak 1:1 pada HP, di bawah kotak 1:1 pada Desktop) -->
+                    <div class="flex-1 min-w-0 w-full flex flex-col justify-between gap-1.5 sm:gap-2 lg:max-w-[360px] lg:mx-auto">
+                        <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span id="camera-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
+                                <span id="camera-status-text" class="text-[10px] sm:text-xs font-bold text-slate-700 truncate">Kamera 1:1 Aktif</span>
+                            </div>
+                            <button type="button" id="btn-toggle-camera" class="px-2 py-0.5 sm:py-1 rounded-lg text-[9px] sm:text-[11px] font-bold uppercase tracking-wide bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center gap-1 flex-shrink-0">
+                                <i class="fa-solid fa-camera"></i>
+                                <span id="label-toggle-camera">ON</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+                            <button type="button" id="btn-flip-camera" class="py-1.5 sm:py-2 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-camera-rotate text-blue-600"></i>
+                                <span id="label-facing">Kamera Belakang</span>
+                            </button>
+                            <button type="button" id="btn-freeze-photo" class="py-1.5 sm:py-2 px-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-lock text-blue-600"></i>
+                                <span id="label-freeze">Kunci Foto</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Info singkat saat Foto OFF -->
-                <div id="camera-off-banner" class="hidden bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2 sm:p-3 text-center text-[10px] sm:text-xs text-slate-500">
-                    <i class="fa-solid fa-bolt text-amber-500 mr-1"></i>
-                    Mode tanpa foto aktif. Tekan <strong>Foto: ON</strong> untuk mengaktifkan kamera.
+                <!-- Banner Saat Foto OFF (Tanpa Kotak Video) -->
+                <div id="camera-off-banner" class="hidden bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2 text-[10px] sm:text-xs text-slate-600">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-bolt text-amber-500 flex-shrink-0"></i>
+                        <span class="truncate font-semibold">Mode cepat tanpa foto aktif</span>
+                    </div>
+                    <button type="button" id="btn-re-enable-camera" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-bold uppercase flex-shrink-0">
+                        Aktifkan Foto
+                    </button>
                 </div>
             </div>
 
@@ -331,8 +339,8 @@
                         <!-- Step B: Pilihan Alat & Kode Fisik -->
                         <div class="space-y-1.5 sm:space-y-2">
                             <label class="block text-[10px] sm:text-[11px] font-bold text-slate-600 uppercase tracking-wide">2. Pilih Alat &amp; Kode Fisik</label>
-                            <div id="tool-chips" class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                                <!-- 6 pilihan tetap diisi via JS -->
+                            <div id="tool-chips" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2">
+                                <!-- 7 pilihan (termasuk Kalkulator) diisi via JS -->
                             </div>
 
                             <div id="custom-alat-wrap" class="hidden">
@@ -357,7 +365,7 @@
                                 </div>
                             </div>
 
-                            <!-- Daftar Paket Alat (Jika > 1 alat dalam 1 foto) -->
+                            <!-- Daftar Paket Alat -->
                             <div id="paket-list-wrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-1">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[10px] font-bold uppercase text-slate-500">Daftar Paket (<span id="paket-count">0</span>)</span>
@@ -368,8 +376,8 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Submit + Ringkasan 1 Baris Hari Ini (Agar pas tanpa scroll di HP) -->
-                    <div class="space-y-2 flex-shrink-0 pt-1">
+                    <!-- Tombol Submit + Ringkasan 1 Baris Hari Ini -->
+                    <div class="space-y-1.5 sm:space-y-2 flex-shrink-0 pt-1">
                         <button type="button" id="btn-submit-pinjam" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-2.5 sm:py-3.5 px-4 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2">
                             <i class="fa-solid fa-camera"></i>
                             <span id="label-submit-pinjam">Catat &amp; Jepret Foto</span>
@@ -409,7 +417,7 @@
                         </select>
                     </div>
 
-                    <!-- Daftar Alat Sedang Dipinjam (Scroll Internal) -->
+                    <!-- Daftar Alat Sedang Dipinjam -->
                     <div id="list-dipinjam" class="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5">
                         <p class="text-xs text-slate-400 text-center py-6">Memuat daftar alat yang sedang dipinjam</p>
                     </div>
@@ -435,27 +443,26 @@
         </section>
     </main>
 
-    <!-- ==================== PANEL REKAP & LAPORAN (ALA VIEW-PEMBIMBING) ==================== -->
+    <!-- ==================== PANEL REKAP & LAPORAN ==================== -->
     <section id="view-laporan" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 flex justify-center items-center p-2 sm:p-4">
         <div id="laporan-modal-box" class="bg-white w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] h-[94vh] rounded-2xl shadow-xl flex flex-col overflow-hidden border border-slate-200">
             
             <div class="hidden print-only-header text-center mb-4 pb-3 border-b-2 border-slate-800">
                 <h1 class="text-base font-black uppercase">SMK NEGERI 2 TERBANGGI BESAR</h1>
-                <h2 class="text-sm font-bold uppercase text-slate-700">LAPORAN PEMINJAMAN &amp; PENGEMBALIAN ALAT LAB DPIB</h2>
+                <h2 class="text-sm font-bold uppercase text-slate-700">LAPORAN PEMINJAMAN &amp; PENGEMBALIAN ALAT LAB DPIB-TKP</h2>
                 <p id="print-subtitle" class="text-[10pt] text-slate-600 mt-1"></p>
             </div>
 
             <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center no-print">
                 <div>
                     <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Panel Laporan &amp; Rekap Peminjaman Alat</h2>
-                    <p class="text-[10px] sm:text-xs text-slate-500">Arsip real-time, komparasi foto bukti, dan ekspor laporan Lab DPIB</p>
+                    <p class="text-[10px] sm:text-xs text-slate-500">Arsip real-time, komparasi foto bukti, dan ekspor laporan Lab DPIB-TKP</p>
                 </div>
                 <button type="button" id="btn-close-laporan" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <!-- KPI Summary Strip -->
             <div class="px-4 sm:px-6 py-2 bg-white border-b border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
                 <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between">
                     <span class="text-[10px] font-bold uppercase text-slate-500">Total Data</span>
@@ -475,7 +482,6 @@
                 </div>
             </div>
 
-            <!-- Filter Pencarian Laporan -->
             <div class="px-4 sm:px-6 py-2.5 bg-slate-50/60 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3 no-print">
                 <div>
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">Status</label>
@@ -517,7 +523,6 @@
                 </div>
             </div>
 
-            <!-- Action Bar -->
             <div class="px-4 sm:px-6 py-2 bg-slate-50/40 border-b border-slate-100 flex justify-between items-center flex-wrap gap-2 no-print">
                 <span id="lap-result-info" class="text-[11px] text-slate-500 font-semibold">Menampilkan 0 data</span>
                 <div class="flex items-center gap-2">
@@ -530,7 +535,6 @@
                 </div>
             </div>
 
-            <!-- Tabel Data Laporan -->
             <div class="flex-grow overflow-auto p-3 sm:p-4">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
@@ -573,7 +577,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL KOMPARASI FOTO ==================== -->
+    <!-- ==================== MODAL KOMPARASI FOTO (1:1) ==================== -->
     <div id="photo-viewer-modal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[150] flex items-center justify-center p-3 sm:p-5 no-print">
         <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-3">
@@ -592,7 +596,7 @@
                         <span class="text-[11px] font-bold uppercase text-blue-600">Saat Dipinjam</span>
                         <span id="viewer-date-pinjam" class="text-[10px] font-mono text-slate-500">-</span>
                     </div>
-                    <div class="w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+                    <div class="w-full aspect-square rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
                         <img id="viewer-img-pinjam" src="" alt="Foto Dipinjam" class="hidden w-full h-full object-cover">
                         <div id="viewer-empty-pinjam" class="text-center text-slate-400 p-4">
                             <i class="fa-regular fa-image text-2xl mb-1 block"></i>
@@ -606,7 +610,7 @@
                         <span class="text-[11px] font-bold uppercase text-amber-600">Saat Dikembalikan</span>
                         <span id="viewer-date-kembali" class="text-[10px] font-mono text-slate-500">-</span>
                     </div>
-                    <div class="w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
+                    <div class="w-full aspect-square rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center">
                         <img id="viewer-img-kembali" src="" alt="Foto Dikembalikan" class="hidden w-full h-full object-cover">
                         <div id="viewer-empty-kembali" class="text-center text-slate-400 p-4">
                             <i class="fa-regular fa-image text-2xl mb-1 block"></i>
@@ -623,8 +627,8 @@
         </div>
     </div>
 
-    <!-- Footer (Compact) -->
-    <footer class="w-full bg-gradient-to-t from-slate-200 to-slate-100 border-t-2 border-slate-300 py-2 sm:py-3 flex-shrink-0 no-print">
+    <!-- Footer -->
+    <footer class="w-full bg-gradient-to-t from-slate-200/90 to-slate-100/90 backdrop-blur-md border-t-2 border-slate-300 py-2 sm:py-3 flex-shrink-0 no-print">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 flex justify-between items-center gap-2 text-[9px] sm:text-xs">
             <p class="text-slate-600 font-bold tracking-wide truncate">© 2026 DPIB &amp; TKP | SMKN2TB</p>
             <button type="button" id="btn-footer-admin" class="text-slate-500 hover:text-blue-600 font-bold cursor-pointer transition-colors flex-shrink-0">
@@ -659,13 +663,14 @@
         const COLLECTION_NAME = "peminjaman_dpib";
         const ADMIN_PASS = "lab15.30";
 
-        // Daftar pilihan alat sesuai ketentuan
+        // Daftar pilihan alat sesuai ketentuan (+ Kalkulator)
         const QUICK_TOOLS = [
             "Penggaris",
             "Keyboard",
             "Mouse",
             "Meteran",
             "Peraut Pensil",
+            "Kalkulator",
             "Lainnya"
         ];
 
@@ -805,7 +810,7 @@
         }
 
         // ----------------------------------------------------------
-        // 3. ALWAYS-ON CAMERA ENGINE
+        // 3. ALWAYS-ON CAMERA ENGINE (1:1 CENTER-CROPPED SQUARE)
         // ----------------------------------------------------------
         async function startCamera() {
             if (!cameraEnabled) return;
@@ -826,7 +831,7 @@
 
             try {
                 stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: cameraFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+                    video: { facingMode: { ideal: cameraFacing }, width: { ideal: 1080 }, height: { ideal: 1080 } },
                     audio: false
                 });
                 video.srcObject = stream;
@@ -837,7 +842,7 @@
                     video.srcObject = stream;
                     await video.play().catch(() => {});
                 } catch (fallbackErr) {
-                    errMsg.textContent = "Izin kamera ditolak. Matikan Foto: OFF untuk melanjutkan tanpa foto.";
+                    errMsg.textContent = "Izin kamera ditolak. Matikan Foto untuk melanjutkan.";
                     errBox.classList.remove("hidden");
                 }
             }
@@ -850,6 +855,7 @@
             }
         }
 
+        // Crop tepat di tengah ke rasio 1:1 (480x480) tanpa distorsi
         function captureCurrentFrame() {
             if (!cameraEnabled) return null;
             if (frozenPhoto) return frozenPhoto;
@@ -857,22 +863,27 @@
             if (!stream || !video || !video.videoWidth || !video.videoHeight) return null;
 
             const canvas = document.getElementById("canvas-photo");
-            const maxW = 520;
-            const scale = Math.min(1, maxW / video.videoWidth);
-            canvas.width = Math.round(video.videoWidth * scale);
-            canvas.height = Math.round(video.videoHeight * scale);
+            const size = 480;
+            canvas.width = size;
+            canvas.height = size;
+
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            const side = Math.min(vw, vh);
+            const sx = (vw - side) / 2;
+            const sy = (vh - side) / 2;
 
             const ctx = canvas.getContext("2d");
             ctx.save();
             if (cameraFacing === "user") {
-                ctx.translate(canvas.width, 0);
+                ctx.translate(size, 0);
                 ctx.scale(-1, 1);
             }
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
             ctx.restore();
 
             triggerShutterFlash();
-            return canvas.toDataURL("image/jpeg", 0.58);
+            return canvas.toDataURL("image/jpeg", 0.60);
         }
 
         function triggerShutterFlash() {
@@ -896,29 +907,17 @@
         }
 
         function updateCameraModeLabels() {
-            const toggleBtn = document.getElementById("btn-toggle-camera");
-            const toggleLabel = document.getElementById("label-toggle-camera");
-            const dot = document.getElementById("camera-status-dot");
-            const statusText = document.getElementById("camera-status-text");
             const wrapper = document.getElementById("camera-wrapper");
             const offBanner = document.getElementById("camera-off-banner");
             const submitPinjamLabel = document.getElementById("label-submit-pinjam");
             const submitKembaliLabel = document.getElementById("label-submit-kembali");
 
             if (cameraEnabled) {
-                toggleBtn.className = "px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wide bg-emerald-600 text-white hover:bg-emerald-700 transition-colors flex items-center gap-1 flex-shrink-0";
-                toggleLabel.textContent = "Foto: ON";
-                dot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0";
-                statusText.textContent = "Kamera Dokumentasi Aktif";
                 wrapper.classList.remove("hidden");
                 offBanner.classList.add("hidden");
                 submitPinjamLabel.textContent = "Catat & Jepret Foto";
                 submitKembaliLabel.textContent = "Terima & Jepret Foto";
             } else {
-                toggleBtn.className = "px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wide bg-slate-500 text-white hover:bg-slate-600 transition-colors flex items-center gap-1 flex-shrink-0";
-                toggleLabel.textContent = "Foto: OFF";
-                dot.className = "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-400 flex-shrink-0";
-                statusText.textContent = "Mode Cepat (Tanpa Foto)";
                 wrapper.classList.add("hidden");
                 offBanner.classList.remove("hidden");
                 submitPinjamLabel.textContent = "Catat Peminjaman";
@@ -927,11 +926,17 @@
         }
 
         document.getElementById("btn-toggle-camera").addEventListener("click", () => {
-            cameraEnabled = !cameraEnabled;
+            cameraEnabled = false;
             resetFrozenPhoto();
             updateCameraModeLabels();
-            if (cameraEnabled) startCamera();
-            else stopCamera();
+            stopCamera();
+        });
+
+        document.getElementById("btn-re-enable-camera").addEventListener("click", () => {
+            cameraEnabled = true;
+            resetFrozenPhoto();
+            updateCameraModeLabels();
+            startCamera();
         });
 
         document.getElementById("btn-flip-camera").addEventListener("click", () => {
@@ -992,7 +997,8 @@
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.dataset.tool = tool;
-                btn.className = "tool-chip px-2 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-bold transition-all btn-status-inactive truncate";
+                const spanClass = tool === "Lainnya" ? "col-span-3 sm:col-span-2" : "";
+                btn.className = `tool-chip ${spanClass} px-2 py-1.5 sm:py-2 rounded-xl border text-[11px] sm:text-xs font-bold transition-all btn-status-inactive truncate`;
                 btn.textContent = tool;
                 btn.addEventListener("click", () => selectToolChip(tool));
                 container.appendChild(btn);
