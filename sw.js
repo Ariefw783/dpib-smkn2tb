@@ -1,5 +1,5 @@
 // Nama memori penyimpanan (cache)
-const CACHE_NAME = 'dpib-hub-cache-v2.11.0';
+const CACHE_NAME = 'dpib-hub-cache-v2.12.0';
 
 // Daftar aset penting yang perlu disimpan untuk cadangan offline
 const ASSETS_TO_CACHE = [
@@ -11,6 +11,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './dpib.png',
   './logo-app.png',
+  './logo-app-pwa.png',
   './logosmk.png'
 ];
 
