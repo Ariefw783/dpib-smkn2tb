@@ -214,7 +214,7 @@
     <!-- Header Sistem (Seragam Semua Modul, Hierarki Font Header > Isi) -->
     <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md flex-shrink-0 z-40 no-print">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2.5">
-            <a href="index.html" onclick="handleBackToPortal(event)" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
+            <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Portal</span>
                 <span class="hidden sm:inline">Utama</span>
@@ -754,14 +754,6 @@
             }
         }
 
-        window.handleBackToPortal = async function(event) {
-            if (event) event.preventDefault();
-            await showProcessLoader("Kembali ke Dashboard", "Membuka Portal Utama DPIB-TKP...");
-            setTimeout(() => {
-                window.location.href = "index.html";
-            }, 350);
-        };
-
         window.addEventListener("pageshow", () => {
             const el = document.getElementById("process-loader");
             if (el && initialSyncDone) el.classList.add("hidden");
@@ -1000,12 +992,10 @@
         }
 
         document.getElementById("btn-toggle-camera").addEventListener("click", () => {
-            runWithLoader("Menyesuaikan Kamera", "Menonaktifkan pratinjau kamera...", () => {
-                cameraEnabled = false;
-                resetFrozenPhoto();
-                updateCameraModeLabels();
-                stopCamera();
-            }, 300);
+            cameraEnabled = false;
+            resetFrozenPhoto();
+            updateCameraModeLabels();
+            stopCamera();
         });
 
         document.getElementById("btn-re-enable-camera").addEventListener("click", async () => {
@@ -1014,7 +1004,7 @@
                 resetFrozenPhoto();
                 updateCameraModeLabels();
                 await startCamera();
-            }, 350);
+            }, 200);
         });
 
         document.getElementById("btn-flip-camera").addEventListener("click", async () => {
@@ -1023,7 +1013,7 @@
                 document.getElementById("label-facing").textContent = cameraFacing === "environment" ? "Belakang" : "Depan";
                 resetFrozenPhoto();
                 await startCamera();
-            }, 350);
+            }, 200);
         });
 
         document.getElementById("btn-freeze-photo").addEventListener("click", () => {
@@ -1329,58 +1319,54 @@
         // 8. SUBMIT PEMINJAMAN KILAT + LOADER + AUTO-RESET
         // ----------------------------------------------------------
         document.getElementById("btn-submit-pinjam").addEventListener("click", async () => {
+            let nama = "", kelas = "", jurusan = "";
+            if (!selectedStudent) {
+                showToast("Belum Pilih Siswa", "Cari dan pilih nama siswa peminjam terlebih dahulu.", "warning");
+                searchSiswaInput.focus();
+                return;
+            }
+            if (selectedStudent.isManual) {
+                nama = document.getElementById("manual-siswa-nama").value.trim().toUpperCase();
+                kelas = document.getElementById("manual-siswa-kelas").value.trim().toUpperCase();
+                jurusan = document.getElementById("manual-siswa-jurusan").value.trim().toUpperCase();
+                if (!nama) {
+                    showToast("Nama Wajib Diisi", "Isi nama lengkap siswa pada form manual.", "warning");
+                    document.getElementById("manual-siswa-nama").focus();
+                    return;
+                }
+            } else {
+                nama = selectedStudent.nama;
+                kelas = selectedStudent.kelas;
+                jurusan = selectedStudent.jurusan;
+            }
+
+            const itemsToSave = [...paketItems];
+            const currentAlat = getActiveToolName();
+            const currentKode = document.getElementById("input-kode-alat").value.trim().toUpperCase();
+            const currentJumlah = Math.max(1, parseInt(document.getElementById("input-jumlah").value, 10) || 1);
+
+            if (currentAlat && currentKode) {
+                itemsToSave.push({ alat: currentAlat, kode: currentKode, jumlah: currentJumlah });
+            } else if (itemsToSave.length === 0) {
+                if (!currentAlat) showToast("Pilih Alat", "Tap salah satu nama alat yang dipinjam.", "warning");
+                else {
+                    showToast("Kode Alat Kosong", "Ketik nomor atau kode fisik alat.", "warning");
+                    document.getElementById("input-kode-alat").focus();
+                }
+                return;
+            }
+
             const btn = document.getElementById("btn-submit-pinjam");
             btn.disabled = true;
             await showProcessLoader(
-                cameraEnabled ? "Catat & Jepret Foto" : "Catat Peminjaman",
-                "Memvalidasi identitas peminjam dan data alat..."
+                "Menyimpan Peminjaman",
+                cameraEnabled
+                    ? "Menjepret bukti foto & mengunggah data ke Cloud Firestore..."
+                    : "Mengunggah data peminjaman ke Cloud Firestore..."
             );
 
             try {
-                let nama = "", kelas = "", jurusan = "";
-                if (!selectedStudent) {
-                    await hideProcessLoader(340);
-                    showToast("Belum Pilih Siswa", "Cari dan pilih nama siswa peminjam terlebih dahulu.", "warning");
-                    searchSiswaInput.focus();
-                    return;
-                }
-                if (selectedStudent.isManual) {
-                    nama = document.getElementById("manual-siswa-nama").value.trim().toUpperCase();
-                    kelas = document.getElementById("manual-siswa-kelas").value.trim().toUpperCase();
-                    jurusan = document.getElementById("manual-siswa-jurusan").value.trim().toUpperCase();
-                    if (!nama) {
-                        await hideProcessLoader(340);
-                        showToast("Nama Wajib Diisi", "Isi nama lengkap siswa pada form manual.", "warning");
-                        document.getElementById("manual-siswa-nama").focus();
-                        return;
-                    }
-                } else {
-                    nama = selectedStudent.nama;
-                    kelas = selectedStudent.kelas;
-                    jurusan = selectedStudent.jurusan;
-                }
-
-                const itemsToSave = [...paketItems];
-                const currentAlat = getActiveToolName();
-                const currentKode = document.getElementById("input-kode-alat").value.trim().toUpperCase();
-                const currentJumlah = Math.max(1, parseInt(document.getElementById("input-jumlah").value, 10) || 1);
-
-                if (currentAlat && currentKode) {
-                    itemsToSave.push({ alat: currentAlat, kode: currentKode, jumlah: currentJumlah });
-                } else if (itemsToSave.length === 0) {
-                    await hideProcessLoader(340);
-                    if (!currentAlat) showToast("Pilih Alat", "Tap salah satu nama alat yang dipinjam.", "warning");
-                    else {
-                        showToast("Kode Alat Kosong", "Ketik nomor atau kode fisik alat.", "warning");
-                        document.getElementById("input-kode-alat").focus();
-                    }
-                    return;
-                }
-
-                document.getElementById("loader-title").textContent = "Menyimpan Peminjaman";
-                document.getElementById("loader-subtitle").textContent = "Mengunggah data & dokumentasi foto ke Cloud Firestore...";
                 const photoData = captureCurrentFrame();
-
                 const batch = writeBatch(db);
                 const todayStr = getTodayString();
                 const timeStr = getTimeString();
@@ -1405,7 +1391,7 @@
                 });
 
                 await batch.commit();
-                await hideProcessLoader(550);
+                await hideProcessLoader(450);
 
                 const ringkasan = itemsToSave.map(i => `${i.alat} (${i.kode})`).join(", ");
                 showToast("Peminjaman Tercatat!", `${nama} • ${ringkasan}`, "success", photoData);
@@ -1422,7 +1408,7 @@
                 searchSiswaInput.focus();
             } catch (err) {
                 console.error("Gagal simpan peminjaman:", err);
-                await hideProcessLoader(300);
+                await hideProcessLoader(250);
                 showToast("Gagal Menyimpan", "Periksa koneksi internet Anda dan coba lagi.", "error");
             } finally {
                 btn.disabled = false;
@@ -1577,12 +1563,12 @@
                 await batch.commit();
                 selectedReturnIds.clear();
                 resetFrozenPhoto();
-                await hideProcessLoader(550);
+                await hideProcessLoader(450);
                 updateReturnBarUI();
                 showToast("Pengembalian Diterima!", `${countSaved} alat tercatat kembali (${selectedCondition}).`, "success", photoData);
             } catch (err) {
                 console.error("Gagal update pengembalian:", err);
-                await hideProcessLoader(300);
+                await hideProcessLoader(250);
                 showToast("Gagal Update", "Terjadi kesalahan koneksi saat menyimpan pengembalian.", "error");
             } finally {
                 updateReturnBarUI();
@@ -1603,12 +1589,10 @@
         const viewLaporan = document.getElementById("view-laporan");
         let pendingLaporanFilterToday = false;
 
-        async function requestOpenLaporan(filterToday = false) {
+        function requestOpenLaporan(filterToday = false) {
             pendingLaporanFilterToday = filterToday;
             if (sessionStorage.getItem("dpib_admin_unlocked") === "true") {
-                await runWithLoader("Memuat Laporan", "Menyiapkan data transaksi & bukti foto...", () => {
-                    openLaporanPanel();
-                }, 380);
+                openLaporanPanel();
             } else {
                 document.getElementById("pin-error-text").classList.add("hidden");
                 inputPin.value = "";
@@ -1617,13 +1601,11 @@
             }
         }
 
-        async function verifyPin() {
+        function verifyPin() {
             if (inputPin.value === ADMIN_PASS) {
                 sessionStorage.setItem("dpib_admin_unlocked", "true");
                 modalAuth.classList.add("hidden");
-                await runWithLoader("Memverifikasi Akses", "Membuka Panel Laporan & Rekap...", () => {
-                    openLaporanPanel();
-                }, 380);
+                openLaporanPanel();
             } else {
                 document.getElementById("pin-error-text").classList.remove("hidden");
                 inputPin.value = "";
@@ -1742,10 +1724,10 @@
                     await showProcessLoader("Menghapus Data", "Menyinkronkan perubahan ke Cloud Firestore...");
                     try {
                         await deleteDoc(doc(db, COLLECTION_NAME, item.id));
-                        await hideProcessLoader(500);
+                        await hideProcessLoader(350);
                         showToast("Data Dihapus", `${item.nama} • ${item.kode}`, "warning");
                     } catch (e) {
-                        await hideProcessLoader(300);
+                        await hideProcessLoader(250);
                         showToast("Gagal Hapus", "Terjadi kesalahan saat menghapus.", "error");
                     }
                 });
@@ -1756,19 +1738,13 @@
 
         document.getElementById("lap-filter-periode").addEventListener("change", (e) => {
             const val = e.target.value;
-            runWithLoader("Menyaring Laporan", "Memperbarui periode laporan...", () => {
-                document.getElementById("lap-date-wrap").classList.toggle("hidden", val !== "hari");
-                document.getElementById("lap-month-wrap").classList.toggle("hidden", val !== "bulan");
-                renderLaporanTable();
-            }, 280);
+            document.getElementById("lap-date-wrap").classList.toggle("hidden", val !== "hari");
+            document.getElementById("lap-month-wrap").classList.toggle("hidden", val !== "bulan");
+            renderLaporanTable();
         });
 
         ["lap-filter-status", "lap-filter-date", "lap-filter-month", "lap-filter-kelas"].forEach(id => {
-            document.getElementById(id).addEventListener("change", () => {
-                runWithLoader("Menyaring Laporan", "Memperbarui tabel transaksi...", () => {
-                    renderLaporanTable();
-                }, 280);
-            });
+            document.getElementById(id).addEventListener("change", renderLaporanTable);
         });
         document.getElementById("lap-search").addEventListener("input", renderLaporanTable);
 
@@ -1777,21 +1753,17 @@
             const d = new Date(el.value || getTodayString());
             d.setDate(d.getDate() - 1);
             el.value = d.toISOString().split("T")[0];
-            runWithLoader("Memuat Tanggal Sebelumnya", "Memfilter data harian...", renderLaporanTable, 260);
+            renderLaporanTable();
         });
         document.getElementById("btn-lap-next-day").addEventListener("click", () => {
             const el = document.getElementById("lap-filter-date");
             const d = new Date(el.value || getTodayString());
             d.setDate(d.getDate() + 1);
             el.value = d.toISOString().split("T")[0];
-            runWithLoader("Memuat Tanggal Berikutnya", "Memfilter data harian...", renderLaporanTable, 260);
+            renderLaporanTable();
         });
 
-        document.getElementById("btn-print-laporan").addEventListener("click", async () => {
-            await showProcessLoader("Menyiapkan Dokumen Cetak", "Menyusun tata letak laporan Lab DPIB-TKP...");
-            await hideProcessLoader(380);
-            window.print();
-        });
+        document.getElementById("btn-print-laporan").addEventListener("click", () => window.print());
 
         document.getElementById("btn-export-csv").addEventListener("click", async () => {
             const filtered = getFilteredLaporanRecords();
@@ -1826,18 +1798,16 @@
                 a.click();
                 a.remove();
                 URL.revokeObjectURL(url);
-            }, 450);
+            }, 300);
             showToast("Unduhan Siap", `File CSV berisi ${filtered.length} baris berhasil dibuat.`);
         });
 
         // ----------------------------------------------------------
         // 11. MODAL KOMPARASI FOTO
         // ----------------------------------------------------------
-        async function openPhotoViewer(itemId) {
+        function openPhotoViewer(itemId) {
             const item = allRecords.find(r => r.id === itemId);
             if (!item) return;
-
-            await showProcessLoader("Memuat Foto Bukti", "Menyiapkan pratinjau dokumentasi pinjam & kembali...");
 
             document.getElementById("viewer-title").textContent = `${item.nama} • ${item.alat} (${item.kode})`;
             document.getElementById("viewer-subtitle").textContent = `${getFullKelasString(item)} | Status: ${item.status}`;
@@ -1867,7 +1837,6 @@
                 empK.classList.remove("hidden");
             }
 
-            await hideProcessLoader(260);
             document.getElementById("photo-viewer-modal").classList.remove("hidden");
         }
 
@@ -1883,37 +1852,30 @@
         // ----------------------------------------------------------
         // 12. SWITCH TAB PINJAM <-> KEMBALI
         // ----------------------------------------------------------
-        async function switchTab(tab) {
+        function switchTab(tab) {
             if (activeTab === tab) return;
-            await runWithLoader(
-                tab === "kembali" ? "Memuat Daftar Pinjaman" : "Membuka Form Peminjaman",
-                tab === "kembali" ? "Menyaring alat yang sedang dipinjam..." : "Menyiapkan form pencatatan alat...",
-                () => {
-                    activeTab = tab;
-                    const btnPinjam = document.getElementById("tab-btn-pinjam");
-                    const btnKembali = document.getElementById("tab-btn-kembali");
-                    const viewPinjam = document.getElementById("view-pinjam");
-                    const viewKembali = document.getElementById("view-kembali");
+            activeTab = tab;
+            const btnPinjam = document.getElementById("tab-btn-pinjam");
+            const btnKembali = document.getElementById("tab-btn-kembali");
+            const viewPinjam = document.getElementById("view-pinjam");
+            const viewKembali = document.getElementById("view-kembali");
 
-                    if (tab === "pinjam") {
-                        btnPinjam.classList.remove("btn-status-inactive");
-                        btnPinjam.classList.add("btn-status-active");
-                        btnKembali.classList.remove("btn-status-active");
-                        btnKembali.classList.add("btn-status-inactive");
-                        viewPinjam.classList.remove("hidden");
-                        viewKembali.classList.add("hidden");
-                    } else {
-                        btnKembali.classList.remove("btn-status-inactive");
-                        btnKembali.classList.add("btn-status-active");
-                        btnPinjam.classList.remove("btn-status-active");
-                        btnPinjam.classList.add("btn-status-inactive");
-                        viewKembali.classList.remove("hidden");
-                        viewPinjam.classList.add("hidden");
-                        renderKembaliList();
-                    }
-                },
-                300
-            );
+            if (tab === "pinjam") {
+                btnPinjam.classList.remove("btn-status-inactive");
+                btnPinjam.classList.add("btn-status-active");
+                btnKembali.classList.remove("btn-status-active");
+                btnKembali.classList.add("btn-status-inactive");
+                viewPinjam.classList.remove("hidden");
+                viewKembali.classList.add("hidden");
+            } else {
+                btnKembali.classList.remove("btn-status-inactive");
+                btnKembali.classList.add("btn-status-active");
+                btnPinjam.classList.remove("btn-status-active");
+                btnPinjam.classList.add("btn-status-inactive");
+                viewKembali.classList.remove("hidden");
+                viewPinjam.classList.add("hidden");
+                renderKembaliList();
+            }
         }
 
         document.getElementById("tab-btn-pinjam").addEventListener("click", () => switchTab("pinjam"));
@@ -1955,13 +1917,13 @@
 
             if (!initialSyncDone) {
                 initialSyncDone = true;
-                hideProcessLoader();
+                hideProcessLoader(250);
             }
         }, (err) => {
             console.error("Firestore onSnapshot error:", err);
             if (!initialSyncDone) {
                 initialSyncDone = true;
-                hideProcessLoader();
+                hideProcessLoader(250);
             }
             showToast("Koneksi Cloud Terganggu", "Gagal sinkronisasi data real-time.", "error");
         });

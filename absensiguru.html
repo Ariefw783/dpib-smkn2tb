@@ -142,7 +142,7 @@
         </div>
 
         <nav class="p-6 space-y-2 flex-1">
-            <button onclick="handleBackToPortal(event)" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">
+            <button onclick="window.location.href='index.html'" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">
                 <i data-lucide="home" class="w-5 h-5"></i>
                 <span class="text-sm">Portal Utama</span>
             </button>
@@ -178,7 +178,7 @@
     <!-- Header (Seragam Semua Modul) -->
     <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-40 flex-shrink-0 no-print">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2.5">
-            <a href="index.html" onclick="handleBackToPortal(event)" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
+            <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Portal</span>
                 <span class="hidden sm:inline">Utama</span>
@@ -334,14 +334,6 @@
         });
         setTimeout(() => hideProcessLoader(250), 4500);
 
-        async function handleBackToPortal(event) {
-            if (event) event.preventDefault();
-            await showProcessLoader('Kembali ke Dashboard', 'Membuka Portal Utama DPIB-TKP...');
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 350);
-        }
-
         // Firebase Sync Logic
         async function initFirebaseSync() {
             await showProcessLoader('Sinkronisasi Data Absensi', 'Memeriksa cache lokal & menghubungkan Cloud Firestore...');
@@ -355,11 +347,11 @@
                     });
                     localStorage.setItem('smkn2_abs_final', JSON.stringify(db));
                     renderContent();
-                    hideProcessLoader(500);
-                }, (error) => { console.error("Sync Error:", error); hideProcessLoader(300); });
+                    hideProcessLoader(250);
+                }, (error) => { console.error("Sync Error:", error); hideProcessLoader(200); });
             } catch (err) {
                 console.error("Auth Error:", err);
-                hideProcessLoader(300);
+                hideProcessLoader(200);
             }
         }
 
@@ -368,24 +360,17 @@
         function saveToLocal() { 
             localStorage.setItem('smkn2_abs_final', JSON.stringify(db)); 
             if (filterDate && db[filterDate]) {
-                firestore.collection('artifacts').doc(appId).collection('public').doc('data').collection('attendance')
+                return firestore.collection('artifacts').doc(appId).collection('public').doc('data').collection('attendance')
                     .doc(filterDate).set(db[filterDate]).catch(e => console.error("Write Error:", e));
             }
+            return Promise.resolve();
         }
 
         function getMandatoryDay(t, date) { return t.dailyHours[DAYS_ID[date.getDay()]] || 0; }
         function getEntry(name, dateStr) { return db[dateStr] && db[dateStr][name] ? db[dateStr][name] : { hours: [], status: "Tanpa Keterangan", note: "" }; }
-        async function printReport() {
-            await showProcessLoader('Menyiapkan Dokumen Cetak', 'Menyusun rekap absensi pengajar...');
-            await hideProcessLoader(400);
-            window.print();
-        }
+        function printReport() { window.print(); }
 
-        async function changeView(view, pushState = true, withLoader = true) {
-            if (withLoader) {
-                const labels = { input: 'Form Absen', harian: 'Rekap Harian', mingguan: 'Rekap Mingguan', bulanan: 'Rekap Bulanan' };
-                await showProcessLoader(`Membuka ${labels[view] || 'Tampilan'}`, 'Memuat data kehadiran pengajar...');
-            }
+        function changeView(view, pushState = true) {
             currentView = view;
             const navs = ['input', 'harian', 'mingguan', 'bulanan'];
             navs.forEach(v => {
@@ -395,7 +380,6 @@
             renderFilters(); renderContent();
             if (pushState) history.pushState({view: view}, '', '#' + view);
             if(window.innerWidth < 1024) { const sidebar = document.getElementById('sidebar'); if(!sidebar.classList.contains('sidebar-closed')) toggleSidebar(); }
-            if (withLoader) await hideProcessLoader(320);
         }
 
         // History API Integration
@@ -416,22 +400,15 @@
             }
         });
 
-        async function applyFilterWithLoader(setterFn) {
-            await showProcessLoader('Memuat Data Absensi', 'Memperbarui filter tanggal & rekap...');
-            setterFn();
-            renderContent();
-            await hideProcessLoader(300);
-        }
-
         function renderFilters() {
             const area = document.getElementById('filter-container');
             const titleEl = document.getElementById('view-title');
             titleEl.innerText = { 'input': 'Dashboard Input Absensi', 'harian': 'Rekap Kehadiran Harian', 'mingguan': 'Rekapitulasi Mingguan', 'bulanan': 'Rekapitulasi Bulanan' }[currentView];
 
             let html = '';
-            if (currentView === 'input' || currentView === 'harian') html += `<input type="date" value="${filterDate}" onchange="applyFilterWithLoader(() => filterDate=this.value)" class="bg-white border border-slate-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-700 shadow-sm outline-none">`;
-            else if (currentView === 'mingguan') html += `<select onchange="applyFilterWithLoader(() => filterWeek=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${[1,2,3,4,5].map(w => `<option value="${w}" ${filterWeek === w ? 'selected' : ''}>Minggu ${w}</option>`).join('')}</select><select onchange="applyFilterWithLoader(() => filterMonth=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
-            else html += `<select onchange="applyFilterWithLoader(() => filterMonth=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select><select onchange="applyFilterWithLoader(() => filterYear=parseInt(this.value))" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${[2025, 2026, 2027].map(y => `<option value="${y}" ${filterYear === y ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
+            if (currentView === 'input' || currentView === 'harian') html += `<input type="date" value="${filterDate}" onchange="filterDate=this.value; renderContent()" class="bg-white border border-slate-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-700 shadow-sm outline-none">`;
+            else if (currentView === 'mingguan') html += `<select onchange="filterWeek=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${[1,2,3,4,5].map(w => `<option value="${w}" ${filterWeek === w ? 'selected' : ''}>Minggu ${w}</option>`).join('')}</select><select onchange="filterMonth=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+            else html += `<select onchange="filterMonth=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${MONTHS_ID.map((m, i) => `<option value="${i}" ${filterMonth === i ? 'selected' : ''}>${m}</option>`).join('')}</select><select onchange="filterYear=parseInt(this.value); renderContent()" class="bg-white border border-slate-200 rounded-2xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm">${[2025, 2026, 2027].map(y => `<option value="${y}" ${filterYear === y ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
             if (currentView !== 'input') html += `<button onclick="printReport()" class="flex items-center gap-2 bg-slate-800 text-white px-5 py-2 rounded-2xl text-xs font-bold shadow-lg hover:bg-slate-700 active:scale-95 transition-all"><i data-lucide="printer" class="w-4 h-4"></i><span>Cetak PDF</span></button>`;
             area.innerHTML = html; lucide.createIcons();
         }
@@ -494,17 +471,15 @@
             document.getElementById('main-content').innerHTML = html + `</tbody></table></div></div>`;
         }
 
-        async function toggleHour(name, hour) {
-            await showProcessLoader('Menyimpan Kehadiran', 'Memperbarui jam mengajar & menyinkronkan ke cloud...');
+        function toggleHour(name, hour) {
             if (!db[filterDate]) db[filterDate] = {};
             if (!db[filterDate][name]) db[filterDate][name] = { hours: [], status: "Hadir Sebagian", note: "" };
             const idx = db[filterDate][name].hours.indexOf(hour);
             if (idx > -1) db[filterDate][name].hours.splice(idx, 1); else db[filterDate][name].hours.push(hour);
             saveToLocal();
             renderContent();
-            await hideProcessLoader(320);
         }
-        async function updateFullStatus(name, status) {
+        function updateFullStatus(name, status) {
             if (!db[filterDate]) db[filterDate] = {};
             const t = PROCESSED_TEACHERS.find(m => m.name === name);
             const sched = t.schedule[DAYS_ID[new Date(filterDate).getDay()]];
@@ -521,10 +496,8 @@
             } else {
                 db[filterDate][name] = { hours: [], status, note: "" };
             }
-            await showProcessLoader('Memperbarui Status', 'Menyimpan perubahan status kehadiran ke Cloud Firestore...');
             saveToLocal();
             renderContent();
-            await hideProcessLoader(360);
         }
         async function saveNote() {
             const val = document.getElementById('note-text').value;
@@ -535,15 +508,15 @@
             }
             closeNoteModal();
             await showProcessLoader('Menyimpan Keterangan', 'Mengunggah detail acara khusus ke Cloud Firestore...');
-            saveToLocal();
+            await saveToLocal();
             renderContent();
-            await hideProcessLoader(360);
+            await hideProcessLoader(350);
         }
         function closeNoteModal() { document.getElementById('note-modal').classList.add('hidden'); }
 
         // Start App
         initFirebaseSync();
-        changeView('input', true, false);
+        changeView('input', true);
         lucide.createIcons();
     </script>
 </body>

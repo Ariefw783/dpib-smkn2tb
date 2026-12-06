@@ -147,7 +147,7 @@
     <!-- Header (Seragam Semua Modul) -->
     <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md flex-shrink-0 z-40 no-print">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2.5">
-            <a href="index.html" onclick="goHome(event)" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
+            <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Portal</span>
                 <span class="hidden sm:inline">Utama</span>
@@ -256,18 +256,8 @@
 
     <!-- LOGIKA NAVIGATION & BACK BUTTON -->
     <script>
-        async function goHome(event) {
-            if (event) event.preventDefault();
-            const loader = document.getElementById('process-loader');
-            if (loader) {
-                document.getElementById('loader-title').textContent = 'Kembali ke Dashboard';
-                document.getElementById('loader-subtitle').textContent = 'Membuka Portal Utama DPIB-TKP...';
-                loader.classList.remove('hidden');
-                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-            }
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 350);
+        function goHome() {
+            window.location.href = 'index.html';
         }
 
         // Handle Mobile Back Button
@@ -432,11 +422,9 @@
             setTimeout(() => document.getElementById('m-pass').focus(), 150);
         };
 
-        window.authManual = async () => {
+        window.authManual = () => {
             if(document.getElementById('m-pass').value === "admin12315.30") {
                 closeModal();
-                await showProcessLoader('Memverifikasi Akses', 'Membuka formulir input manual PC...');
-                await hideProcessLoader(320);
                 showForm();
             } else { 
                 window.showModal({type:'error', title:'Akses Ditolak', desc:'Sandi autentikasi salah.'}); 
@@ -482,15 +470,15 @@
             try { 
                 await addDoc(collection(db, "log_akses_lab"), { ...data, server_sync: serverTimestamp() }); 
                 window.pushLog(`SYNC_OK: ${data.Nama}`); 
-                await hideProcessLoader(520);
+                await hideProcessLoader(450);
                 window.showModal({type:'success', title:'Berhasil', desc:'Data telah disinkronisasi ke cloud.'}); 
             } catch(e) {
-                await hideProcessLoader(300);
+                await hideProcessLoader(250);
                 window.showModal({type:'error', title:'Gagal', desc: e.message});
             }
         };
 
-        window.openExportMenu = async () => {
+        window.openExportMenu = () => {
             const pcCount = document.getElementById('today-count').innerText;
             const sessionCount = document.getElementById('recent-list').dataset.sessionCount || '0';
             let filterText = "";
@@ -506,8 +494,6 @@
             document.getElementById('print-filter-info').innerText = `FILTER: ${filterText} | ${sessionCount} CATATAN LOGIN | ${pcCount} UNIT PC TERDETEKSI`;
             
             window.pushLog("PRINT_MODE_ACTIVE");
-            await showProcessLoader('Menyiapkan Dokumen Cetak', 'Menyusun laporan pemakaian PC Lab DPIB-TKP...');
-            await hideProcessLoader(380);
             window.print();
         };
 
@@ -793,8 +779,8 @@
                 list.appendChild(printContainer);
 
                 window.pushLog(`SYNC: ${uniquePCData.length} records active.`);
-                hideProcessLoader();
-            }, (error) => { window.pushLog(`ERR: ${error.message}`); hideProcessLoader(); });
+                hideProcessLoader(250);
+            }, (error) => { window.pushLog(`ERR: ${error.message}`); hideProcessLoader(250); });
         };
 
         const updateHeaderClock = () => {

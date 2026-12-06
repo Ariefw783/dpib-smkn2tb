@@ -141,7 +141,7 @@
         <section class="space-y-2.5 sm:space-y-3.5 w-full max-w-lg md:max-w-3xl lg:max-w-4xl">
 
             <!-- Menu 1: Peminjaman Alat -->
-            <a href="peminjaman.html" onclick="handleModuleNav(event, 'peminjaman.html', 'Peminjaman Alat')" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
+            <a href="peminjaman.html" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50/90 border border-blue-200/70 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300 flex-shrink-0">
                         <i class="fa-solid fa-pen-ruler text-base sm:text-lg"></i>
@@ -154,7 +154,7 @@
             </a>
 
             <!-- Menu 2: Pemakaian PC -->
-            <a href="monitoring.html" onclick="handleModuleNav(event, 'monitoring.html', 'Pemakaian PC')" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
+            <a href="monitoring.html" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50/90 border border-amber-200/70 flex items-center justify-center text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 flex-shrink-0">
                         <i class="fa-solid fa-desktop text-base sm:text-lg"></i>
@@ -167,7 +167,7 @@
             </a>
 
             <!-- Menu 3: Daftar Siswa -->
-            <a href="datasiswa.html" onclick="handleModuleNav(event, 'datasiswa.html', 'Daftar Siswa')" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
+            <a href="datasiswa.html" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50/90 border border-emerald-200/70 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300 flex-shrink-0">
                         <i class="fa-solid fa-user-graduate text-base sm:text-lg"></i>
@@ -237,39 +237,10 @@
 
     <!-- Logic Script Website -->
     <script>
-        let loaderShownAt = performance.now();
-        async function showProcessLoader(title, subtitle) {
-            const el = document.getElementById('process-loader');
-            if (!el) return;
-            document.getElementById('loader-title').textContent = title || 'Memproses Data';
-            document.getElementById('loader-subtitle').textContent = subtitle || 'Mohon tunggu sebentar';
-            el.classList.remove('hidden');
-            loaderShownAt = performance.now();
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        }
-
-        async function hideProcessLoader(minVisibleMs = 480) {
-            const el = document.getElementById('process-loader');
-            if (!el || el.classList.contains('hidden')) return;
-            const elapsed = performance.now() - loaderShownAt;
-            if (elapsed < minVisibleMs) {
-                await new Promise(r => setTimeout(r, minVisibleMs - elapsed));
-            }
-            el.classList.add('hidden');
-        }
-
         window.addEventListener('pageshow', () => {
             const el = document.getElementById('process-loader');
             if (el) el.classList.add('hidden');
         });
-
-        async function handleModuleNav(event, url, moduleName) {
-            event.preventDefault();
-            await showProcessLoader('Membuka Modul', `Menyiapkan halaman ${moduleName}...`);
-            setTimeout(() => {
-                window.location.href = url;
-            }, 380);
-        }
 
         function updateClock() {
             const now = new Date();
@@ -298,14 +269,11 @@
             document.getElementById('passInput').value = '';
         }
 
-        async function checkPassword() {
+        function checkPassword() {
             const pass = document.getElementById('passInput').value;
             if (pass === ' ') {
                 closeAuthModal();
-                await showProcessLoader('Memverifikasi Akses', 'Membuka modul Attendance Pengajar...');
-                setTimeout(() => {
-                    window.location.href = 'absensiguru.html';
-                }, 380);
+                window.location.href = 'absensiguru.html';
             } else {
                 const input = document.getElementById('passInput');
                 input.classList.add('border-rose-500', 'bg-rose-50', 'animate-pulse');

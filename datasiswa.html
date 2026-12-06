@@ -109,7 +109,7 @@
     <div class="background-overlay"></div>
 
     <!-- Pop-up Loading Proses Profesional -->
-    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div id="process-loader" class="hidden fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
             <div class="relative w-11 h-11 flex items-center justify-center">
                 <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
@@ -125,7 +125,7 @@
     <!-- Header (Seragam Semua Modul) -->
     <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-50 flex-shrink-0 no-print">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2.5">
-            <a href="index.html" onclick="handleBackToPortal(event)" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
+            <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Portal</span>
                 <span class="hidden sm:inline">Utama</span>
@@ -262,7 +262,6 @@
     <script>
         let allSiswa = [];
         let currentFiltered = [];
-        let loaderShownAt = performance.now();
 
         function updateHeaderClock() {
             const d = new Date();
@@ -279,39 +278,12 @@
         setInterval(updateHeaderClock, 1000);
         updateHeaderClock();
 
-        async function showProcessLoader(title, subtitle) {
-            const el = document.getElementById('process-loader');
-            if (!el) return;
-            document.getElementById('loader-title').textContent = title || 'Memproses Data';
-            document.getElementById('loader-subtitle').textContent = subtitle || 'Mohon tunggu sebentar';
-            el.classList.remove('hidden');
-            loaderShownAt = performance.now();
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        }
-        async function hideProcessLoader(minVisibleMs = 480) {
-            const el = document.getElementById('process-loader');
-            if (!el || el.classList.contains('hidden')) return;
-            const elapsed = performance.now() - loaderShownAt;
-            if (elapsed < minVisibleMs) {
-                await new Promise(r => setTimeout(r, minVisibleMs - elapsed));
-            }
-            el.classList.add('hidden');
-        }
         window.addEventListener('pageshow', () => {
             const el = document.getElementById('process-loader');
             if (el) el.classList.add('hidden');
         });
 
-        async function handleBackToPortal(event) {
-            if (event) event.preventDefault();
-            await showProcessLoader('Kembali ke Dashboard', 'Membuka Portal Utama DPIB-TKP...');
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 350);
-        }
-
-        async function initData() {
-            await showProcessLoader('Memuat Data Siswa', 'Menyiapkan direktori kelas aktif...');
+        function initData() {
             const db = window.databaseSiswa || {};
             allSiswa = [];
             
@@ -327,7 +299,6 @@
             
             currentFiltered = [...allSiswa];
             renderTable(currentFiltered);
-            await hideProcessLoader(500);
         }
 
         const tableBody = document.getElementById('siswaTableBody');
@@ -423,7 +394,7 @@
             renderTable(currentFiltered);
         }
 
-        async function handlePrint(type) {
+        function handlePrint(type) {
             const fTingkat = document.getElementById('filterTingkat').value;
             const fJurusan = document.getElementById('filterJurusan').value;
 
@@ -441,8 +412,6 @@
                 renderTable(currentFiltered, 'default');
             }
 
-            await showProcessLoader('Menyiapkan Dokumen Cetak', 'Menyusun tata letak tabel untuk pencetakan...');
-            await hideProcessLoader(420);
             window.print();
             setTimeout(() => renderTable(currentFiltered, 'default'), 500);
         }
@@ -459,20 +428,12 @@
         // Event Listeners
         document.getElementById('searchNama').addEventListener('input', filterData);
         document.getElementById('searchNis').addEventListener('input', filterData);
-        document.getElementById('filterTingkat').addEventListener('change', async () => {
-            await showProcessLoader('Menyaring Data Siswa', 'Memperbarui daftar berdasarkan tingkat kelas...');
-            filterData();
-            await hideProcessLoader(300);
-        });
-        document.getElementById('filterJurusan').addEventListener('change', async () => {
-            await showProcessLoader('Menyaring Data Siswa', 'Memperbarui daftar berdasarkan jurusan...');
-            filterData();
-            await hideProcessLoader(300);
-        });
+        document.getElementById('filterTingkat').addEventListener('change', filterData);
+        document.getElementById('filterJurusan').addEventListener('change', filterData);
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Backspace' && document.activeElement.tagName !== 'INPUT') {
-                handleBackToPortal();
+                window.location.href = 'index.html';
             }
         });
 
