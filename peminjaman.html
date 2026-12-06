@@ -76,6 +76,49 @@
             }
         }
 
+        html {
+            background-color: #bfdbfe;
+        }
+
+        .page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 290;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(125, 211, 252, 0.92) 0%, rgba(191, 219, 254, 0.92) 40%, rgba(199, 210, 254, 0.92) 75%, rgba(165, 243, 252, 0.94) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-transition-overlay.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .page-transition-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 20px rgba(30, 58, 138, 0.18));
+            transform: scale(0.92);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-transition-overlay.is-active .page-transition-logo {
+            transform: scale(1.04);
+            animation: logoPulse 0.9s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
         @view-transition {
             navigation: auto;
         }
@@ -93,11 +136,6 @@
 
         main {
             animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        body.page-leaving {
-            opacity: 0;
-            transition: opacity 0.14s ease-out;
         }
 
         * {
@@ -192,7 +230,7 @@
                 height: auto !important;
                 overflow: visible !important;
             }
-            .background-overlay, header, footer, .no-print, #toast-container, #process-loader { display: none !important; }
+            .background-overlay, header, footer, .no-print, #toast-container, #process-loader, #page-transition { display: none !important; }
             #view-laporan {
                 display: block !important;
                 position: static !important;
@@ -218,8 +256,13 @@
     <!-- Latar Belakang Gradasi Grid & Watermark -->
     <div class="background-overlay"></div>
 
+    <!-- Overlay Transisi Halaman Ringan (Logo SMK) -->
+    <div id="page-transition" class="page-transition-overlay no-print" aria-hidden="true">
+        <img src="logosmk.png" alt="Logo SMKN 2 Terbanggi Besar" class="page-transition-logo" onerror="this.style.display='none'">
+    </div>
+
     <!-- Pop-up Loading Proses Profesional -->
-    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div id="process-loader" class="hidden fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
             <div class="relative w-11 h-11 flex items-center justify-center">
                 <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
@@ -699,6 +742,9 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import {
             getFirestore,
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
             collection,
             doc,
             writeBatch,
@@ -716,7 +762,14 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        let db;
+        try {
+            db = initializeFirestore(app, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+            });
+        } catch (e) {
+            db = getFirestore(app);
+        }
         const COLLECTION_NAME = "peminjaman_dpib";
         const ADMIN_PASS = "lab15.30";
 
@@ -780,24 +833,34 @@
 
         window.navigateSmooth = function(event, url) {
             if (event) event.preventDefault();
-            document.body.classList.add("page-leaving");
+            const overlay = document.getElementById("page-transition");
+            if (overlay) overlay.classList.add("is-active");
             setTimeout(() => {
                 window.location.href = url;
-            }, 140);
+            }, 160);
         };
 
         window.addEventListener("pageshow", () => {
-            document.body.classList.remove("page-leaving");
+            const overlay = document.getElementById("page-transition");
+            if (overlay) overlay.classList.remove("is-active");
             const el = document.getElementById("process-loader");
             if (el && initialSyncDone) el.classList.add("hidden");
             window.scrollTo(0, 0);
         });
 
+        // Hanya tampilkan pop-up loading awal jika sinkronisasi perdana butuh > 240ms
+        const initialLoaderTimer = setTimeout(() => {
+            if (!initialSyncDone) {
+                showProcessLoader("Sinkronisasi Data", "Mengunduh pembaruan data dari Cloud Firestore...");
+            }
+        }, 240);
+
         // Pengaman bila koneksi offline/lambat agar pop-up tidak menggantung selamanya
         setTimeout(() => {
             if (!initialSyncDone) {
                 initialSyncDone = true;
-                hideProcessLoader(250);
+                clearTimeout(initialLoaderTimer);
+                hideProcessLoader(0);
             }
         }, 4000);
 
@@ -1951,13 +2014,15 @@
 
             if (!initialSyncDone) {
                 initialSyncDone = true;
-                hideProcessLoader(250);
+                clearTimeout(initialLoaderTimer);
+                hideProcessLoader(snapshot.metadata.fromCache ? 0 : 180);
             }
         }, (err) => {
             console.error("Firestore onSnapshot error:", err);
             if (!initialSyncDone) {
                 initialSyncDone = true;
-                hideProcessLoader(250);
+                clearTimeout(initialLoaderTimer);
+                hideProcessLoader(0);
             }
             showToast("Koneksi Cloud Terganggu", "Gagal sinkronisasi data real-time.", "error");
         });

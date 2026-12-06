@@ -49,6 +49,49 @@
             z-index: -10;
         }
 
+        html {
+            background-color: #bfdbfe;
+        }
+
+        .page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 290;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(125, 211, 252, 0.92) 0%, rgba(191, 219, 254, 0.92) 40%, rgba(199, 210, 254, 0.92) 75%, rgba(165, 243, 252, 0.94) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-transition-overlay.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .page-transition-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 20px rgba(30, 58, 138, 0.18));
+            transform: scale(0.92);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-transition-overlay.is-active .page-transition-logo {
+            transform: scale(1.04);
+            animation: logoPulse 0.9s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
         @view-transition {
             navigation: auto;
         }
@@ -60,11 +103,6 @@
 
         main {
             animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        body.page-leaving {
-            opacity: 0;
-            transition: opacity 0.14s ease-out;
         }
 
         .font-mono { font-family: 'JetBrains Mono', monospace; }
@@ -119,7 +157,7 @@
         @media print {
             @page { size: A4; margin: 1.5cm; }
             body { background: white !important; overflow: visible !important; height: auto !important; color: black !important; }
-            header, footer, .no-print, button, #system-log-container, .main-filters, #mode-selector-container { display: none !important; }
+            header, footer, .no-print, button, #system-log-container, .main-filters, #mode-selector-container, #page-transition { display: none !important; }
             #recent-list { width: 100% !important; overflow: visible !important; }
             .data-item { page-break-inside: avoid; border-bottom: 1px solid #ddd !important; background: white !important; }
             .data-item div { color: black !important; border-color: #eee !important; }
@@ -134,8 +172,13 @@
     <!-- Lapisan Latar Belakang Kisi Grid & Watermark Logo -->
     <div class="background-overlay"></div>
 
+    <!-- Overlay Transisi Halaman Ringan (Logo SMK) -->
+    <div id="page-transition" class="page-transition-overlay no-print" aria-hidden="true">
+        <img src="logosmk.png" alt="Logo SMKN 2 Terbanggi Besar" class="page-transition-logo" onerror="this.style.display='none'">
+    </div>
+
     <!-- Pop-up Loading Proses Profesional -->
-    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div id="process-loader" class="hidden fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
             <div class="relative w-11 h-11 flex items-center justify-center">
                 <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
@@ -275,14 +318,16 @@
     <script>
         function navigateSmooth(event, url) {
             if (event) event.preventDefault();
-            document.body.classList.add('page-leaving');
+            const overlay = document.getElementById('page-transition');
+            if (overlay) overlay.classList.add('is-active');
             setTimeout(() => {
                 window.location.href = url;
-            }, 140);
+            }, 160);
         }
 
         window.addEventListener('pageshow', () => {
-            document.body.classList.remove('page-leaving');
+            const overlay = document.getElementById('page-transition');
+            if (overlay) overlay.classList.remove('is-active');
             window.scrollTo(0, 0);
         });
 
@@ -333,7 +378,7 @@
     <!-- FIREBASE & LOGIKA UTAMA -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, query, orderBy, onSnapshot, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
         
         const firebaseConfig = {
             apiKey: "AIzaSyD5hD7ioYoM0RTaHE_W9Vju6-FsrhtPK-s",
@@ -344,7 +389,14 @@
             appId: "1:601849837322:web:5d16d64b6bef2abedf2cf3"
         };
         const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        let db;
+        try {
+            db = initializeFirestore(app, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+            });
+        } catch (e) {
+            db = getFirestore(app);
+        }
 
         let logQueue = [];
         let isTyping = false;
@@ -552,9 +604,18 @@
         });
         setTimeout(() => hideProcessLoader(250), 4500);
 
-        const loadData = async (filterType = 'today', filterDate = '') => {
+        let activeLoadTimer = null;
+
+        const loadData = (filterType = 'today', filterDate = '') => {
             if (currentUnsubscribe) currentUnsubscribe();
-            await showProcessLoader('Sinkronisasi Data', 'Mengambil catatan pemakaian PC dari Cloud Firestore...');
+            if (activeLoadTimer) clearTimeout(activeLoadTimer);
+
+            let firstSnapHandled = false;
+            activeLoadTimer = setTimeout(() => {
+                if (!firstSnapHandled) {
+                    showProcessLoader('Sinkronisasi Data', 'Mengambil catatan pemakaian PC dari Cloud Firestore...');
+                }
+            }, 240);
             
             const list = document.getElementById('recent-list');
             list.innerHTML = '<div class="p-24 text-center"><div class="animate-spin inline-block w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full"></div></div>';
@@ -809,8 +870,19 @@
                 list.appendChild(printContainer);
 
                 window.pushLog(`SYNC: ${uniquePCData.length} records active.`);
-                hideProcessLoader(250);
-            }, (error) => { window.pushLog(`ERR: ${error.message}`); hideProcessLoader(250); });
+                if (!firstSnapHandled) {
+                    firstSnapHandled = true;
+                    clearTimeout(activeLoadTimer);
+                    hideProcessLoader(snap.metadata.fromCache ? 0 : 180);
+                }
+            }, (error) => {
+                window.pushLog(`ERR: ${error.message}`);
+                if (!firstSnapHandled) {
+                    firstSnapHandled = true;
+                    clearTimeout(activeLoadTimer);
+                    hideProcessLoader(0);
+                }
+            });
         };
 
         const updateHeaderClock = () => {

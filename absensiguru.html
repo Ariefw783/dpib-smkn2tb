@@ -41,6 +41,49 @@
             z-index: -10;
         }
 
+        html {
+            background-color: #bfdbfe;
+        }
+
+        .page-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 290;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(125, 211, 252, 0.92) 0%, rgba(191, 219, 254, 0.92) 40%, rgba(199, 210, 254, 0.92) 75%, rgba(165, 243, 252, 0.94) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-transition-overlay.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .page-transition-logo {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 20px rgba(30, 58, 138, 0.18));
+            transform: scale(0.92);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-transition-overlay.is-active .page-transition-logo {
+            transform: scale(1.04);
+            animation: logoPulse 0.9s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
         @view-transition {
             navigation: auto;
         }
@@ -52,11 +95,6 @@
 
         main {
             animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        body.page-leaving {
-            opacity: 0;
-            transition: opacity 0.14s ease-out;
         }
 
         body { 
@@ -111,7 +149,7 @@
         .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
         @media print {
-            #sidebar, #overlay, header, footer, #sub-toolbar, #filter-container, button, #process-loader, .background-overlay { display: none !important; }
+            #sidebar, #overlay, header, footer, #sub-toolbar, #filter-container, button, #process-loader, #page-transition, .background-overlay { display: none !important; }
             body { background: white !important; background-image: none !important; margin: 0; padding: 0; }
             main { padding: 0 !important; margin: 0 !important; width: 100% !important; overflow: visible !important; }
             #main-content { max-width: 100% !important; width: 100% !important; margin: 0 !important; }
@@ -131,8 +169,13 @@
 
     <div class="background-overlay"></div>
 
+    <!-- Overlay Transisi Halaman Ringan (Logo SMK) -->
+    <div id="page-transition" class="page-transition-overlay no-print" aria-hidden="true">
+        <img src="logosmk.png" alt="Logo SMKN 2 Terbanggi Besar" class="page-transition-logo" onerror="this.style.display='none'">
+    </div>
+
     <!-- Pop-up Loading Proses Profesional -->
-    <div id="process-loader" class="fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div id="process-loader" class="hidden fixed inset-0 z-[300] bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl px-6 py-5 max-w-xs w-full flex flex-col items-center text-center gap-3">
             <div class="relative w-11 h-11 flex items-center justify-center">
                 <div class="absolute inset-0 rounded-full border-[3px] border-blue-100"></div>
@@ -310,6 +353,7 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const firestore = firebase.firestore();
+        firestore.enablePersistence({ synchronizeTabs: true }).catch(() => {});
         const appId = 'dpib-system-v2';
 
         let loaderShownAt = performance.now();
@@ -351,9 +395,16 @@
         });
         setTimeout(() => hideProcessLoader(250), 4500);
 
-        // Firebase Sync Logic
+        // Firebase Sync Logic (Cache-first, Smart Delayed Loader)
         async function initFirebaseSync() {
-            await showProcessLoader('Sinkronisasi Data Absensi', 'Memeriksa cache lokal & menghubungkan Cloud Firestore...');
+            const hasLocalCache = Object.keys(db).length > 0;
+            let firstSnapDone = false;
+            const syncTimer = !hasLocalCache ? setTimeout(() => {
+                if (!firstSnapDone) {
+                    showProcessLoader('Sinkronisasi Data Absensi', 'Menghubungkan Cloud Firestore...');
+                }
+            }, 240) : null;
+
             try {
                 await auth.signInAnonymously();
                 const colRef = firestore.collection('artifacts').doc(appId).collection('public').doc('data').collection('attendance');
@@ -364,11 +415,26 @@
                     });
                     localStorage.setItem('smkn2_abs_final', JSON.stringify(db));
                     renderContent();
-                    hideProcessLoader(250);
-                }, (error) => { console.error("Sync Error:", error); hideProcessLoader(200); });
+                    if (!firstSnapDone) {
+                        firstSnapDone = true;
+                        if (syncTimer) clearTimeout(syncTimer);
+                        hideProcessLoader(0);
+                    }
+                }, (error) => {
+                    console.error("Sync Error:", error);
+                    if (!firstSnapDone) {
+                        firstSnapDone = true;
+                        if (syncTimer) clearTimeout(syncTimer);
+                        hideProcessLoader(0);
+                    }
+                });
             } catch (err) {
                 console.error("Auth Error:", err);
-                hideProcessLoader(200);
+                if (!firstSnapDone) {
+                    firstSnapDone = true;
+                    if (syncTimer) clearTimeout(syncTimer);
+                    hideProcessLoader(0);
+                }
             }
         }
 
@@ -401,14 +467,16 @@
 
         function navigateSmooth(event, url) {
             if (event) event.preventDefault();
-            document.body.classList.add('page-leaving');
+            const overlay = document.getElementById('page-transition');
+            if (overlay) overlay.classList.add('is-active');
             setTimeout(() => {
                 window.location.href = url;
-            }, 140);
+            }, 160);
         }
 
         window.addEventListener('pageshow', () => {
-            document.body.classList.remove('page-leaving');
+            const overlay = document.getElementById('page-transition');
+            if (overlay) overlay.classList.remove('is-active');
             window.scrollTo(0, 0);
         });
 
