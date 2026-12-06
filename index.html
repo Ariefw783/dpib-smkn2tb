@@ -17,10 +17,9 @@
         /* Background Gradasi Seragam di Semua Modul */
         .background-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             background-color: #93c5fd;
             background-image:
                 linear-gradient(rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
@@ -35,30 +34,59 @@
             z-index: -10;
         }
 
+        @view-transition {
+            navigation: auto;
+        }
+
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        main {
+            animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.page-leaving {
+            opacity: 0;
+            transition: opacity 0.14s ease-out;
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
-            overflow-x: hidden;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #1e293b;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
+            position: fixed;
+            inset: 0;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            position: relative;
         }
 
         /* Fallback scroll hanya untuk layar landscape sangat pendek (<= 480px) */
         @media (max-height: 480px) {
-            body {
+            html, body {
+                position: relative;
                 height: auto;
                 min-height: 100dvh;
                 overflow-y: auto;
@@ -141,7 +169,7 @@
         <section class="space-y-2.5 sm:space-y-3.5 w-full max-w-lg md:max-w-3xl lg:max-w-4xl">
 
             <!-- Menu 1: Peminjaman Alat -->
-            <a href="peminjaman.html" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
+            <a href="peminjaman.html" onclick="navigateSmooth(event, 'peminjaman.html')" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50/90 border border-blue-200/70 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300 flex-shrink-0">
                         <i class="fa-solid fa-pen-ruler text-base sm:text-lg"></i>
@@ -154,7 +182,7 @@
             </a>
 
             <!-- Menu 2: Pemakaian PC -->
-            <a href="monitoring.html" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
+            <a href="monitoring.html" onclick="navigateSmooth(event, 'monitoring.html')" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50/90 border border-amber-200/70 flex items-center justify-center text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 flex-shrink-0">
                         <i class="fa-solid fa-desktop text-base sm:text-lg"></i>
@@ -167,7 +195,7 @@
             </a>
 
             <!-- Menu 3: Daftar Siswa -->
-            <a href="datasiswa.html" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
+            <a href="datasiswa.html" onclick="navigateSmooth(event, 'datasiswa.html')" class="card-interactive group flex items-center justify-between p-3 sm:p-4 rounded-2xl">
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50/90 border border-emerald-200/70 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300 flex-shrink-0">
                         <i class="fa-solid fa-user-graduate text-base sm:text-lg"></i>
@@ -237,9 +265,19 @@
 
     <!-- Logic Script Website -->
     <script>
+        function navigateSmooth(event, url) {
+            if (event) event.preventDefault();
+            document.body.classList.add('page-leaving');
+            setTimeout(() => {
+                window.location.href = url;
+            }, 140);
+        }
+
         window.addEventListener('pageshow', () => {
+            document.body.classList.remove('page-leaving');
             const el = document.getElementById('process-loader');
             if (el) el.classList.add('hidden');
+            window.scrollTo(0, 0);
         });
 
         function updateClock() {
@@ -260,6 +298,7 @@
         updateClock();
 
         function openAuthModal() {
+            history.pushState({ modal: 'auth' }, '', location.href);
             document.getElementById('authModal').classList.remove('hidden');
             document.getElementById('passInput').focus();
         }
@@ -269,11 +308,18 @@
             document.getElementById('passInput').value = '';
         }
 
+        window.addEventListener('popstate', () => {
+            const modal = document.getElementById('authModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                closeAuthModal();
+            }
+        });
+
         function checkPassword() {
             const pass = document.getElementById('passInput').value;
             if (pass === ' ') {
                 closeAuthModal();
-                window.location.href = 'absensiguru.html';
+                navigateSmooth(null, 'absensiguru.html');
             } else {
                 const input = document.getElementById('passInput');
                 input.classList.add('border-rose-500', 'bg-rose-50', 'animate-pulse');

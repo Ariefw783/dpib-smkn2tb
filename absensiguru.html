@@ -24,10 +24,9 @@
         /* Background Gradasi Seragam di Semua Modul */
         .background-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             background-color: #93c5fd;
             background-image:
                 linear-gradient(rgba(30, 58, 138, 0.08) 1.5px, transparent 1.2px),
@@ -40,6 +39,24 @@
             background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
             background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px, auto, auto 35vh;
             z-index: -10;
+        }
+
+        @view-transition {
+            navigation: auto;
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        main {
+            animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.page-leaving {
+            opacity: 0;
+            transition: opacity 0.14s ease-out;
         }
 
         body { 
@@ -142,7 +159,7 @@
         </div>
 
         <nav class="p-6 space-y-2 flex-1">
-            <button onclick="window.location.href='index.html'" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">
+            <button onclick="navigateSmooth(event, 'index.html')" class="w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">
                 <i data-lucide="home" class="w-5 h-5"></i>
                 <span class="text-sm">Portal Utama</span>
             </button>
@@ -178,7 +195,7 @@
     <!-- Header (Seragam Semua Modul) -->
     <header class="w-full bg-gradient-to-b from-slate-200/90 via-slate-100/90 to-slate-200/85 backdrop-blur-md border-b-4 border-b-blue-600 border-t border-slate-300/80 shadow-md sticky top-0 z-40 flex-shrink-0 no-print">
         <div class="w-full max-w-[96vw] xl:max-w-[92vw] 2xl:max-w-[88vw] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex justify-between items-center gap-2.5">
-            <a href="index.html" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
+            <a href="index.html" onclick="navigateSmooth(event, 'index.html')" class="flex items-center gap-1.5 sm:gap-2 text-slate-600 hover:text-blue-600 transition-colors text-xs sm:text-sm font-bold flex-shrink-0">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Portal</span>
                 <span class="hidden sm:inline">Utama</span>
@@ -382,10 +399,35 @@
             if(window.innerWidth < 1024) { const sidebar = document.getElementById('sidebar'); if(!sidebar.classList.contains('sidebar-closed')) toggleSidebar(); }
         }
 
-        // History API Integration
-        window.onpopstate = function(event) {
-            if (event.state && event.state.view) {
-                changeView(event.state.view, false);
+        function navigateSmooth(event, url) {
+            if (event) event.preventDefault();
+            document.body.classList.add('page-leaving');
+            setTimeout(() => {
+                window.location.href = url;
+            }, 140);
+        }
+
+        window.addEventListener('pageshow', () => {
+            document.body.classList.remove('page-leaving');
+            window.scrollTo(0, 0);
+        });
+
+        // History API Integration & Mobile Back Button
+        history.pushState({ view: 'input' }, '', location.href);
+        window.onpopstate = function() {
+            const noteModal = document.getElementById('note-modal');
+            const sidebar = document.getElementById('sidebar');
+            if (noteModal && !noteModal.classList.contains('hidden')) {
+                closeNoteModal();
+                history.pushState({ view: currentView }, '', location.href);
+            } else if (sidebar && !sidebar.classList.contains('sidebar-closed')) {
+                toggleSidebar();
+                history.pushState({ view: currentView }, '', location.href);
+            } else if (currentView !== 'input') {
+                changeView('input', false);
+                history.pushState({ view: 'input' }, '', location.href);
+            } else {
+                navigateSmooth(null, 'index.html');
             }
         };
 
@@ -516,7 +558,7 @@
 
         // Start App
         initFirebaseSync();
-        changeView('input', true);
+        changeView('input', false);
         lucide.createIcons();
     </script>
 </body>
